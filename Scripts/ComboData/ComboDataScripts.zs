@@ -272,3 +272,42 @@ combodata script GiveGoddessItemOnTriforce {
       }
    }
 }
+
+@Author("Deathrider365")
+combodata script Clock {
+   CONFIG TILE_BASE = 32248;
+
+   void run() {
+      loop() {
+         this->OriginalTile = TILE_BASE + gameClockHour % 12;
+         Waitframe();
+      }
+   }
+}
+
+combodata script IceWater {
+   void run(int stunDuration, int framesBetweenDamage) {
+      CONFIG TILE_ICE = 14696;
+      CONFIG CSET_ICE = 11;
+
+
+      loop() {
+         if (Collision(this) && Hero->Action == LA_SWIMMING) {
+            for (int i = 0; i < stunDuration; i++) {
+               Hero->Stun = 999;
+
+               if (gameframe % framesBetweenDamage == 0)
+                  Hero->HP -= 1;
+
+               Screen->DrawTile(SPLAYER_PLAYER_DRAW, Hero->X, Hero->Y, TILE_ICE, 1, 1, CSET_ICE, -1, -1, 0, 0, 0, 0, true, OP_TRANS);
+               Waitframe();
+            }
+
+            Hero->Stun = 0;
+            Hero->Action = LA_DROWNING;
+         }
+
+         Waitframe();
+      }
+   }
+}
