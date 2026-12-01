@@ -651,12 +651,14 @@ global script GlobalScripts {
          case 143: //Lv11 Pyre Pylon F1
             switch (screen) {
                case 0x23:
+               case 0x24:
                case 0x34: return 000100b;
             }
             break;
          case 144: //Lv11 Pale Pylon F1
             switch (screen) {
                case 0x2E:
+               case 0x2F:
                case 0x3F: return 000100b;
             }
             break;
