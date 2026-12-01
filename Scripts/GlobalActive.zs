@@ -266,7 +266,8 @@ global script GlobalScripts {
          case 124:
          case 132:
          case 137:
-         case 148:
+         case 151:
+         case 152:
             return true;
          default:
             return false;
@@ -645,6 +646,18 @@ global script GlobalScripts {
          case 139: //NEI Primeval Geyser
             switch (screen) {
                case 0x00: return 000100b;
+            }
+            break;
+         case 143: //Lv11 Pyre Pylon F1
+            switch (screen) {
+               case 0x23:
+               case 0x34: return 000100b;
+            }
+            break;
+         case 144: //Lv11 Pale Pylon F1
+            switch (screen) {
+               case 0x2E:
+               case 0x3F: return 000100b;
             }
             break;
          case 150: //Lv11 Pale Pylon F4

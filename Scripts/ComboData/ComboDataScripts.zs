@@ -285,11 +285,11 @@ combodata script Clock {
    }
 }
 
-combodata script IceWater {
+@Author("Deathrider365")
+combodata script IceWater { //TODO use PlayerAnim So like you'd have up/down/left/right swimming sprites for Link while frozen and set his ScriptTile to replace his graphic. Could possibly use my PlayerAnim header for that to make the effect easier
    void run(int stunDuration, int framesBetweenDamage) {
       CONFIG TILE_ICE = 14696;
       CONFIG CSET_ICE = 11;
-
 
       loop() {
          if (Collision(this) && Hero->Action == LA_SWIMMING) {
