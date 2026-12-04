@@ -662,6 +662,11 @@ global script GlobalScripts {
                case 0x3F: return 000100b;
             }
             break;
+         case 149: //Lv11 Pyre Pylon F4
+            switch (screen) {
+               case 0x54: return 000100b;
+            }
+            break;
          case 150: //Lv11 Pale Pylon F4
             switch (screen) {
                case 0x5F: return 000100b;
