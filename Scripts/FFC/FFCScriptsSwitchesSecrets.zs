@@ -588,3 +588,10 @@ ffc script TriggerSecretsFromSecretsElsewhere {
       }
    }
 }
+
+//TODO finish this (or find a way with CTs)
+ffc script HitInRightOrder {
+    void run(int comboToTrigger, int comboToNotTrigger) {
+
+    }
+}
