@@ -169,6 +169,8 @@ Battle Arena 3: Exiled Zora's Domain		 	                           - Hurricane S
 
 (26) Optional Dungeon 10: Tower of Winds                                - Elder Wand (2)
 
+(27) Scorched Bastille
+
 (11) Level 11: Nexus Pylons      				                           - Rod of Elements (1), Rod of Frostfire (2)
 can buy in carulem at some point Diver's Flippers (2)
 
@@ -176,7 +178,7 @@ Battle Arena 4: Secluded Alcove                                         - Marksm
 Auri Desert Wastes                                                      - Nothing
 
 (12) Level 12: Cathedral of the Accursed			                        - Mirror Shield (3)
-(27) Optional Dungeon 11: Shrine of Blasphemy                           - Portal Sphere
+(28) Optional Dungeon 11: Shrine of Blasphemy                           - Portal Sphere
 
 Goddess Sword is obtained once you have all shards to the golden triforces and you go to a Golden Link statue
 Goddess Mail is obtained once you have all shards to the golden triforces and you go to a different Golden Link statue
@@ -186,8 +188,8 @@ Upon getting the Goddess set, for every Leviathan scale you have go to the smith
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ---Version 1.0.0---
-(28) Optional Dungeon 11: Chapel of Rumination:                       - Light Arrow (4)
-(29) Optional Dungeon 12: <Final Hardest Postgame Dungeon>            - idk
+(29) Optional Dungeon 11: Chapel of Rumination:                       - Light Arrow (4)
+(30) Optional Dungeon 12: <Final Hardest Postgame Dungeon>            - idk
 - Main story fleshed out (cutscenes) and can beat the game
 - Paladin Mode
 - Some optional content, no post game

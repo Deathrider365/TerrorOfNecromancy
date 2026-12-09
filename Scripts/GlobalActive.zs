@@ -652,6 +652,7 @@ global script GlobalScripts {
             switch (screen) {
                case 0x23:
                case 0x24:
+               case 0x33:
                case 0x34: return 000100b;
             }
             break;
@@ -659,6 +660,7 @@ global script GlobalScripts {
             switch (screen) {
                case 0x2E:
                case 0x2F:
+               case 0x3E:
                case 0x3F: return 000100b;
             }
             break;
