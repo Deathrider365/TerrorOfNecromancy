@@ -165,7 +165,7 @@ Battle Arena 3: Exiled Zora's Domain		 	                           - Hurricane S
       - Swindler's Guide (3)                                            - 1325
       - Triforce of Death Shard                                         - 9999
 
-(25) Primeval Geyser                                                    - idk yet
+(25) Primeval Geyser                                                    - idk
 
 (26) Optional Dungeon 10: Tower of Winds                                - Elder Wand (2)
 
