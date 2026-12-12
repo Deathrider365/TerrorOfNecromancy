@@ -314,3 +314,22 @@ lweapon script FireBlast {
       }
    }
 }
+
+lweapon script IceBlast {
+   // CONFIG SPR_ICE_BLAST = 158;
+   // CONFIG SPR_FIRE_BLAST = 159;
+
+   void run(int spr) {
+      this->Angular = true;
+      this->Angle = DirRad(this->Dir);
+      this->UseSprite(spr);
+
+      loop () {
+         if (Collision(this)) {
+            this->DeadState = WDS_DEAD;
+         }
+
+         Waitframe();
+      }
+   }
+}
