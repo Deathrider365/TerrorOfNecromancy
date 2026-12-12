@@ -674,6 +674,12 @@ global script GlobalScripts {
                case 0x5F: return 000100b;
             }
             break;
+         case 154: //Battle Arena 4
+            switch (screen) {
+               case 0x36:
+               case 0x37: return 000100b;
+            }
+            break;
       }
       return 0;
    }

@@ -849,7 +849,7 @@ With his lens of truth, as well as following some ancient breadcrumbs, Link can 
 is protected by a fell beast only known as The Storm.
 
 <Auri Desert Wastes>
-~ ---The Storm---~
+~ ---The Storm---~ (Gomess?)
    A being that no one alive knows the origin of, but is speculated to be the brewer of the everstorm in Auri Desert. The Storm is actually a follower of Oblitem, a creature Oblitem created to protect its cathedral from unwanted
 and unworthy beings. When Oblitem was sealed, The Storm forever kept the storm going as it only answered to Oblitem. Should Link find his way through the storm, he will encounter The Storm. Defeating The Storm weakens the storm
 over Auri Desert but does not completely stop it, as the root of the storm is Oblitem.

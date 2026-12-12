@@ -6060,7 +6060,7 @@ npc script Atronach {
 
 npc script TheStorm {
    void run() {
-      // Starts hidden, he plays dialog,
+      // Starts hidden, he plays dialog, GOMESS!
       // Main Battle Loop:
       //    -
       //    -
