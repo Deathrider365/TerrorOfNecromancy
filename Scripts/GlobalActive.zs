@@ -449,6 +449,11 @@ global script GlobalScripts {
             break;
          case 9:  //NEI Auri Desert
             switch (screen) {
+               case 0x55:
+               case 0x65:
+               case 0x66:
+               case 0x67:
+               case 0x68: return 000100b;
                case 0x76: return 001000b;
             }
          case 10: //NEI Coasts
