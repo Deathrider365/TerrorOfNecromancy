@@ -5255,7 +5255,6 @@ namespace LatrosNamespace {
    //    - The two magic blasts in a hemisphere pattern turns into 4 with 2 more at a wider range, closing in on link slower after the first 2
    //    - New attack, shoots a giant magic blast (2x2 magic sprite), sometimes he shoots this in the patterns described in the other attacks
 
-
 namespace Quickknife { //TODO reference ForceLinkInLv9Boss for forcing link into the room
    using namespace EnemyNamespace;
    using namespace NPCAnim;
@@ -5810,6 +5809,7 @@ namespace Quickknife { //TODO reference ForceLinkInLv9Boss for forcing link into
    }
 }
 
+//Tile page: 198
 npc script BigBadDodongo { //working name
    void run() {
       // Waits x seconds where Link can wander (not long like 3 seconds). Freeze action, climbs out of the pool of lava on the top or bottom of the screen (random), roars releasing a wind that pushes link (dont drown :D )
@@ -5935,6 +5935,8 @@ npc script Camazotz {
 }
 
 npc script Morsa {
+   using namespace EnemyNamespace;
+
    void run() {
       // 2 encounters, This boss is a black skeleton (2x2) that is shrouded in darkness to where you only see glimpses of it behind the darkness
       // Deadhand is also here, if he wasnt beaten in his boss arena
@@ -5954,9 +5956,23 @@ npc script Morsa {
       //    - Special attack if deadhand is present:
       //       - He rises above the arena and infuses deadhand with darkness, making him faster and do more damage
       //    - Big Attack: Executed from his DarknessFlash, his big attack is where, after Link, darknessflashing in then out repeatedly, and on the last one, charges at Link perfectly and can only be stopped with an attack
+
+      this->Immortal = true;
+
+      while(this->HP > 0) {
+         Waitframe();
+      }
+
+      //Death animation
+
+      auriVillageMusicSet = true;
+      Game->LoadDMapData(Game->GetDMap("NEI Auri Village"))->Music = Audio->LoadMusicData(93); //Dmap 7, NEI Auri Village
+
+      this->Immortal = false;
    }
 }
 
+//Tile page 197
 npc script Deadhand {
    void run() {
       // Essentially the same as OoT
@@ -5968,6 +5984,7 @@ npc script Deadhand {
    }
 }
 
+//Tile Page 175
 npc script Necromancer {
    void run() {
       // Starts hidden, he plays dialog,
@@ -6129,28 +6146,5 @@ npc script Demonwall { //TODO this script already exists to some degree (probabl
       // do some attacks
 
       // }
-   }
-}
-
-// clang-format off
-@Author("Deathrider365")
-npc script TheMorsa {
-   // clang-format on
-
-   using namespace EnemyNamespace;
-
-   void run() {
-      this->Immortal = true;
-
-      while(this->HP > 0) {
-         Waitframe();
-      }
-
-      //Death animation
-
-      auriVillageMusicSet = true;
-      Game->LoadDMapData(Game->GetDMap("NEI Auri Village"))->Music = Audio->LoadMusicData(93); //Dmap 7, NEI Auri Village
-
-      this->Immortal = false;
    }
 }
