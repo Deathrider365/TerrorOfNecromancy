@@ -75,6 +75,10 @@ global script GlobalScripts {
                if ((isUnderWater() && Game->LoadDMapData(Game->CurDMap)->Sideview) || HeroIsScrollingOrWarping()) {
                   if (breathCounter == 0 && timeWithNoBreath % 180 == 0) {
                      drownDamageFrequency -= 5;
+
+                     if (drownDamageFrequency == 0)
+                        drownDamageFrequency = 1;
+
                      noBreathDamage++;
                   }
 
@@ -278,8 +282,8 @@ global script GlobalScripts {
       int pos = ComboAt(Hero->X + 4, Hero->Y + 8);
       int comboT = Screen->ComboT[pos];
 
-      for (int i = 1; i < 3; ++i) {
-         if (Screen->LayerMap[i]) {
+      for (int i = 0; i < 3; ++i) {
+         if (i == 0 || Screen->LayerMap[i]) {
             mapdata mapData = Game->LoadTempScreen(i);
 
             if (mapData->ComboT[pos] == CT_WATER)

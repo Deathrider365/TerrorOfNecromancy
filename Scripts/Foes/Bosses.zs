@@ -5809,7 +5809,7 @@ namespace Quickknife { //TODO reference ForceLinkInLv9Boss for forcing link into
    }
 }
 
-//Tile page: 198
+//Tile page: 205
 npc script BigBadDodongo { //working name
    void run() {
       // Waits x seconds where Link can wander (not long like 3 seconds). Freeze action, climbs out of the pool of lava on the top or bottom of the screen (random), roars releasing a wind that pushes link (dont drown :D )
@@ -5823,6 +5823,7 @@ npc script BigBadDodongo { //working name
    }
 }
 
+//Tile page: 209
 npc script Gamoth {
    void run() {
       // Upon entering the arena Gamoth is sitting on the tree on the bottom. Once Link is done rafting he spreads wings and makes a roar as dust comes out of his wings
@@ -5836,7 +5837,7 @@ npc script Gamoth {
       //       - New attack, big burst AOE dust attack covering most of the arena
    }
 }
-
+// Tile Page: 210
 npc script Gorodenti {
    void run() {
       // Upon entering the arena he will be on the right side of the room, roar, is a skeletal gleeok
@@ -5856,8 +5857,10 @@ npc script Gorodenti {
    }
 }
 
+// Tile Page: 211
 npc script Natavora {
    void run() {
+      // NOTE: Fish enemy sprites I have with the boss sprites, it has a normal moving around sprite but the third tile with the lit light is when it aggros
       // Upon entering the arena he will be floating on the right side
       // NOTE - Is weak to the lvl2 ocarina, playing it stuns it for a considerable amount of time
       // When stunned at all it slowly floats to the bottom
@@ -5870,6 +5873,7 @@ npc script Natavora {
    }
 }
 
+// Tile Page: 212
 npc script Serris {
    void run() {
       // Upon entering the arena he will be hidden, then start like he does in metroid (basically this is a metroid clone sans the big attack)
