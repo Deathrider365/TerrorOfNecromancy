@@ -76,7 +76,7 @@ global script GlobalScripts {
                   if (breathCounter == 0 && timeWithNoBreath % 180 == 0) {
                      drownDamageFrequency -= 5;
 
-                     if (drownDamageFrequency == 0)
+                     if (drownDamageFrequency < 1)
                         drownDamageFrequency = 1;
 
                      noBreathDamage++;
