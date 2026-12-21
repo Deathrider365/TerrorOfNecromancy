@@ -1443,16 +1443,6 @@ ffc script GoddessFaithfulZeldaScenes {
       }
    }
 
-   void getMagicOcarina() {
-      const int zeldaGettingOcarinaMessage = 441;
-
-      Screen->Message(zeldaGettingOcarinaMessage);
-      Waitframe();
-      itemsprite it = CreateItemAt(ITEM_OCARINA2, Hero->X, Hero->Y);
-      it->Pickup = IP_HOLDUP;
-      setScreenD(screenD2, true);
-   }
-
    void zeldaIntroDialogue() {
       const int zeldaIntroMessage = 395;
       const int zeldaPostIntroMessage = 390;
@@ -1486,15 +1476,21 @@ ffc script GoddessFaithfulZeldaScenes {
 
    void zeldaGivesMagicOcarina() {
       const int zeldaIntroMessage = 441;
+      const int zeldaAlreadyHasOcarinaMessage = 442;
       const int zeldaPostIntroMessage = 443;
 
       if (!getScreenD(screenD2)) {
          setScreenD(screenD2, true);
-         Screen->Message(zeldaIntroMessage);
-         Waitframe();
 
-         itemsprite it = CreateItemAt(ITEM_OCARINA2, Hero->X, Hero->Y);
-         it->Pickup = IP_HOLDUP;
+         if (Hero->Item[ITEM_OCARINA2])
+            Screen->Message(zeldaAlreadyHasOcarinaMessage);
+         else {
+            Screen->Message(zeldaIntroMessage);
+            Waitframe();
+
+            itemsprite it = CreateItemAt(ITEM_OCARINA2, Hero->X, Hero->Y);
+            it->Pickup = IP_HOLDUP;
+         }
       }
       else
          Screen->Message(zeldaPostIntroMessage);

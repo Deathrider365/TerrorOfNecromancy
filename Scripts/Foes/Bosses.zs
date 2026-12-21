@@ -5896,6 +5896,7 @@ npc script Leviathan2 {
    }
 }
 
+// Tile Page: 219
 npc script Ignav {
    void run() {
       // 2 fights, Once before the dungeon is on and the other as the final boss

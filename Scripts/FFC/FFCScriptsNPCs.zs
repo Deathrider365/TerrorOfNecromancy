@@ -235,17 +235,26 @@ ffc script ServusSoldier {
 @Author("Deathrider365")
 ffc script PhonographMan {
    // clang-format on
-   void run(int itemIdToReceive, int stringPreSecret, int stringGettingItem, int stringGottenItem, int screenD) {
+   void run() {
+      CONFIG STRING_DONE_NOTHING = 74;
+      CONFIG STRING_TRIGGERED_LV1 = 75;
+      CONFIG STRING_TRIGGERED_LV2 = 64;
+      CONFIG STRING_PLAYED_FIRST = 76;
+      CONFIG STRING_PLAYED_SECOND = 61;
+
+      CONFIG SCREEND_TRIGGERED_LV1 = 1;
+      CONFIG SCREEND_TRIGGERED_LV2 = 2;
+
       loop () {
-         if ((Screen->State[ST_SECRET] && Hero->Item[itemIdToReceive]) || getScreenD(screenD)) {
+         if (getScreenD(SCREEND_TRIGGERED_LV2)) {
             waitForTalking(this);
-            Screen->Message(stringGottenItem);
+            Screen->Message(STRING_PLAYED_SECOND);
             Waitframe();
          }
          else {
-            until (Screen->State[ST_SECRET]) {
-               until (againstFFC(this->X, this->Y) && Input->Press[CB_A]) {
-                  if (Screen->State[ST_SECRET])
+            until (Screen->SecretsTriggered) {
+               until ((againstFFC(this->X, this->Y) && Input->Press[CB_A])) {
+                  if (Screen->SecretsTriggered)
                      break;
 
                   if (againstFFC(this->X, this->Y))
@@ -254,25 +263,46 @@ ffc script PhonographMan {
                   Waitframe();
                }
 
-               if (Screen->State[ST_SECRET])
+               Input->Button[CB_A] = false;
+
+               if (Screen->SecretsTriggered)
                   break;
 
-               Input->Button[CB_A] = false;
-               Screen->Message(stringPreSecret);
+               if (getScreenD(SCREEND_TRIGGERED_LV2))
+                  Screen->Message(STRING_PLAYED_SECOND);
+               else if (getScreenD(SCREEND_TRIGGERED_LV1))
+                  Screen->Message(STRING_PLAYED_FIRST);
+               else
+                  Screen->Message(STRING_DONE_NOTHING);
+
                Waitframe();
             }
 
             waitForTalking(this);
 
-            Screen->Message(stringGettingItem);
-            Waitframe();
+            int ocarinaLevel = Game->LoadItemData(GetHighestLevelItemOwned(IC_WHISTLE))->Level;
 
-            itemsprite it = CreateItemAt(itemIdToReceive, Hero->X, Hero->Y);
-            it->Pickup = IP_HOLDUP;
-            setScreenD(screenD, true);
-
-            Waitframe();
+            if (!getScreenD(SCREEND_TRIGGERED_LV2) && ocarinaLevel == 2) {
+               setScreenD(SCREEND_TRIGGERED_LV2, true);
+               Screen->Message(STRING_TRIGGERED_LV2);
+               Waitframe();
+               itemsprite item = CreateItemAt(ITEM_RUPEE_200, Hero->X, Hero->Y);
+               item->Pickup = IP_HOLDUP;
+            }
+            else if (!getScreenD(SCREEND_TRIGGERED_LV1) && ocarinaLevel == 1) {
+               setScreenD(SCREEND_TRIGGERED_LV1, true);
+               Screen->Message(STRING_TRIGGERED_LV1);
+               Waitframe();
+               itemsprite item = CreateItemAt(ITEM_RUPEE_20, Hero->X, Hero->Y);
+               item->Pickup = IP_HOLDUP;
+            }
+            else if (getScreenD(SCREEND_TRIGGERED_LV1)) {
+               Screen->Message(STRING_PLAYED_FIRST);
+               Waitframe();
+            }
          }
+
+         Waitframe();
       }
    }
 }

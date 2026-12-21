@@ -1323,3 +1323,45 @@ ffc script InnBed {
       }
    }
 }
+
+ffc script TooMuchMoney {
+   CONFIG STRING_TOO_MUCH_MONEY = 1599;
+
+   void run() {
+      if (!itemIsMoney())
+         Quit();
+
+      if (Screen->State[ST_CHEST] && Screen->State[ST_LOCKEDCHEST] && Screen->State[ST_BOSSCHEST] && Screen->State[ST_SPECIALITEM])
+         Quit();
+
+      int rupeeValue = Game->LoadItemData(Screen->Catchall)->Amount;
+
+      loop() {
+         int initialRupeeValue = Game->Counter[CR_MONEY];
+
+         if (Screen->State[ST_CHEST]) {
+            if (Game->Counter[CR_MONEY] + rupeeValue > Game->MCounter[CR_MONEY]) {
+               Screen->State[ST_CHEST] = false;
+               Screen->State[ST_SPECIALITEM] = false;
+               Game->Counter[CR_MONEY] = initialRupeeValue;
+               Game->DCounter[CR_MONEY] = initialRupeeValue;
+
+               Screen->Message(STRING_TOO_MUCH_MONEY);
+            }
+         }
+
+         Waitframe();
+      }
+   }
+
+   bool itemIsMoney() {
+      return Screen->Catchall == ITEM_RUPEE_1
+            || Screen->Catchall == ITEM_RUPEE_5
+            || Screen->Catchall == ITEM_RUPEE_10
+            || Screen->Catchall == ITEM_RUPEE_20
+            || Screen->Catchall == ITEM_RUPEE_50
+            || Screen->Catchall == ITEM_RUPEE_100
+            || Screen->Catchall == ITEM_RUPEE_200
+            || Screen->Catchall == ITEM_RUPEE_500;
+   }
+}

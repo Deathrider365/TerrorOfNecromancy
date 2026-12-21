@@ -65,6 +65,7 @@ enum Item {
    ITEM_RUPEE_50 = 39,
    ITEM_RUPEE_100 = 87,
    ITEM_RUPEE_200 = 40,
+   ITEM_RUPEE_500 = 104,
    ITEM_HEART_1 = 2,
    ITEM_HEART_3 = 114,
    ITEM_HEART_5 = 165,
