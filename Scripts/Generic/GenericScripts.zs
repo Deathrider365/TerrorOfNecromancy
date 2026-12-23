@@ -443,3 +443,92 @@ generic script MinecartGeneric {
    }
 }
 
+generic script ChestRupeeOverflow {
+    CONFIG STRING_TOO_MUCH_MONEY = 1599;
+
+    void run() {
+        this->EventListen[GENSCR_EVENT_COLLECT_ITEM] = true;
+        this->EventListen[GENSCR_EVENT_POST_COLLECT_ITEM] = true;
+
+        bool pendingReset = false;
+        int itemId = -1;
+        int origAmount = 0;
+        int origFlags = 0;
+        int chestPos = -1;
+        int chestLayer = -1;
+
+        loop() {
+            GenericScriptEvent event = WaitEvent();
+
+            if (event == GENSCR_EVENT_COLLECT_ITEM) {
+                itemId = Game->EventData[GENEV_ITEMCOL_ID];
+                itemdata idata = Game->LoadItemData(itemId);
+
+                if (idata->Counter == CR_MONEY && Game->Counter[CR_MONEY] + Game->DCounter[CR_MONEY] + idata->Amount > Game->MCounter[CR_MONEY]) {
+                    chestPos = getFacingComboPos();
+                    chestLayer = getOpenedChestLayer(chestPos);
+
+                    if (chestLayer >= 0) {
+                        origAmount = idata->Amount;
+                        origFlags = idata->PickupStringFlags;
+
+                        idata->Amount = 0;
+                        idata->PickupStringFlags |= IPSTR_ALWAYS;
+                        pendingReset = true;
+                    }
+                }
+            }
+            else if (event == GENSCR_EVENT_POST_COLLECT_ITEM && pendingReset) {
+                itemdata idata = Game->LoadItemData(itemId);
+                idata->Amount = origAmount;
+                idata->PickupStringFlags = origFlags;
+
+                Screen->Message(STRING_TOO_MUCH_MONEY);
+
+                mapdata md = Game->LoadTempScreen(chestLayer);
+                int closedCombo = md->ComboD[chestPos] - 1;
+
+                md->ComboD[chestPos] = closedCombo;
+                Screen->State[ST_CHEST] = false;
+                Screen->State[ST_SPECIALITEM] = false;
+
+                combodata cd = Game->LoadComboData(closedCombo);
+
+                for (int i = 0; i < SizeOfArray(cd->Triggers); ++i)
+                    if (cd->Triggers[i]->ExState >= 0)
+                        Screen->ExState[cd->Triggers[i]->ExState] = false;
+
+                pendingReset = false;
+            }
+        }
+    }
+
+    int getFacingComboPos() {
+        int x = Hero->X + 8;
+        int y = Hero->Y + 8;
+
+        if (Hero->Dir == DIR_UP) y -= 12;
+        else if (Hero->Dir == DIR_DOWN) y += 12;
+        else if (Hero->Dir == DIR_LEFT) x -= 12;
+        else if (Hero->Dir == DIR_RIGHT) x += 12;
+
+        return ComboAt(x, y);
+    }
+
+    int getOpenedChestLayer(int pos) {
+        if (pos < 0) return -1;
+
+        for (int layer = 0; layer <= 2; ++layer) {
+            mapdata md = Game->LoadTempScreen(layer);
+            int cur = md->ComboD[pos];
+
+            if (cur > 0 && !isChestType(md->ComboT[pos]) && isChestType(Game->LoadComboData(cur - 1)->Type))
+               return layer;
+        }
+        return -1;
+    }
+
+    bool isChestType(int type) {
+        return type >= CT_CHEST && type <= CT_BOSSCHEST2;
+    }
+}
