@@ -5810,16 +5810,680 @@ namespace Quickknife { //TODO reference ForceLinkInLv9Boss for forcing link into
 }
 
 //Tile page: 205
-npc script BigBadDodongo { //working name
-   void run() {
-      // Waits x seconds where Link can wander (not long like 3 seconds). Freeze action, climbs out of the pool of lava on the top or bottom of the screen (random), roars releasing a wind that pushes link (dont drown :D )
+// npc script BigBadDodongo { //working name
+//    void run() {
+      // Waits 3 seconds where Link can wander. Freeze action, climbs out of the pool of lava on the top or bottom of the screen (random), roars releasing a wind that pushes link (dont drown :D )
       // This battle is a side to side battle (since he is a 2x2 and there isnt much room above and below)
-      // Similar to demon wall from FF, he slowly walks to you, you have to drop bombs and have the smoke hit its face (like classic), each time stunning him.
-      // Do this enough times and he will open his mouth to sneeze, pushing link to a horizontal side of the room, he is stunned for awhile and Link can hit him with anything that makes sense
-      // After the stun, he jumps back into a lava pool, regaining a small amount of health
-      // Should Link hit him with a giant bomb, he will immediately jump back into a pool
+      // Similar to demon wall from FF, he slowly walks to you, you have to drop bombs and have the smoke hit its face (like classic zelda), each time stunning him.
+      // Do this enough times and he will open his mouth to breath fire, pushing link to a horizontal side of the room while doing damage, afterwards he is stunned for a few seconds for link to hit him.
+      // After the stun, he chooses either the top or bottom lava pool and sinks into it, regaining a small amount of health
+      // Should Link hit him with a giant bomb during the stun, he will immediately jump back into a pool
       // Should Link not stop him from squishing him into a wall, he will eat link and chew, doing progressive damage, turn around and spit link across the room doing damage when he hits the wall
       // Repeat
+//    }
+// }
+
+// npc script BossDodongo {
+//    using namespace EnemyNamespace;
+//    using namespace NPCAnim;
+//    using namespace NPCAnim::Utility;
+
+//    // --- Exact Screen Coordinates from 16x11 Grid ---
+//    CONFIG POOL_CENTER_X = 96;         // Centered in cols 3-10 (X=48..176) for a 32px wide boss
+//    CONFIG TOP_POOL_Y = 32;            // Row 2 (top lava pool)
+//    CONFIG BOTTOM_POOL_Y = 112;        // Row 7 (bottom lava pool)
+//    CONFIG LANE_Y = 72;                // Vertically centered in rows 4-6 (Y=64..112)
+//    CONFIG LEFT_START_X = 24;          // Just inside the left wall (Col 1.5)
+//    CONFIG RIGHT_START_X = 200;        // Just inside the right entrance (Col 12.5)
+
+//    // --- Combos for Boss Animations (Set to your combo IDs) ---
+//    CONFIG CMB_EMERGE = 100;
+//    CONFIG CMB_ROAR = 101;
+//    CONFIG CMB_WALK = 102;
+//    CONFIG CMB_STUN = 103;
+//    CONFIG CMB_FIRE_BREATH = 104;
+//    CONFIG CMB_CHEW = 105;
+//    CONFIG CMB_SINK = 106;
+
+//    // --- Gameplay Tuning ---
+//    CONFIG WALK_STEP = 0.4;            // Pixels per frame advancing toward Link
+//    CONFIG BOMB_STUNS_BEFORE_FIRE = 3; // Normal bomb hits to trigger fire breath
+//    CONFIG HEAL_AMOUNT = 16;           // HP regained when sinking into lava
+//    CONFIG ROAR_PUSH_SPEED = 1.35;     // Vertical wind push speed (px/frame)
+//    CONFIG FIRE_PUSH_SPEED = 1.85;     // Horizontal fire wind push speed (px/frame)
+//    CONFIG SFX_ROAR = 60;
+//    CONFIG SFX_FIRE = 61;
+//    CONFIG SFX_CHOMP = 62;
+
+//    enum BossAnims {
+//       ANIM_EMERGE,
+//       ANIM_ROAR,
+//       ANIM_WALK,
+//       ANIM_STUN,
+//       ANIM_FIRE_BREATH,
+//       ANIM_CHEW,
+//       ANIM_SINK
+//    };
+
+//    void run() {
+//       int maxHp = this->HP;
+
+//       // Initialize NPCAnim handler and 2x2 hitbox
+//       AnimHandler ah = new AnimHandler(this);
+//       ah->SetHitbox(2, 2);
+
+//       // Register combo animations (assuming base combos face LEFT; ADF_FLIPRIGHT auto-flips when Dir == DIR_RIGHT)
+//       long sideFlags = ADF_COMBOSYNC | ADF_2WAYLR | ADF_FLIPRIGHT;
+//       long poolFlags = ADF_COMBOSYNC | ADF_NOLOOP;
+
+//       ah->AddAnimCombo(ANIM_EMERGE, CMB_EMERGE, poolFlags);
+//       ah->AddAnimCombo(ANIM_ROAR, CMB_ROAR, ADF_COMBOSYNC);
+//       ah->AddAnimCombo(ANIM_WALK, CMB_WALK, sideFlags);
+//       ah->AddAnimCombo(ANIM_STUN, CMB_STUN, sideFlags);
+//       ah->AddAnimCombo(ANIM_FIRE_BREATH, CMB_FIRE_BREATH, sideFlags);
+//       ah->AddAnimCombo(ANIM_CHEW, CMB_CHEW, sideFlags);
+//       ah->AddAnimCombo(ANIM_SINK, CMB_SINK, poolFlags);
+
+//       // Hide boss during the initial 3-second wander window
+//       this->Immortal = true;
+//       ah->PlayAnim(-1);
+
+//       // 1. Wait 3 seconds (180 frames) while Link can wander
+//       NPCAnim::Waitframe(this, 180);
+
+//       bool fromTop = (Rand(2) == 0);
+
+//       while (this->HP > 0) {
+//          // 2. Freeze action, emerge from top or bottom lava pool, and roar
+//          emergeAndRoar(this, ah, fromTop);
+
+//          // Spawn on the side opposite Link for the horizontal Demon Wall push
+//          bool onLeft = (Hero->X > 120);
+//          this->X = onLeft ? LEFT_START_X : RIGHT_START_X;
+//          this->Y = LANE_Y;
+//          this->Dir = onLeft ? DIR_RIGHT : DIR_LEFT;
+
+//          this->Immortal = false;
+//          this->NoCollisionTimer = 0;
+
+//          // 3. Slowly advance toward Link until bombed enough times or Link is squished
+//          int bombHits = 0;
+//          bool ateLink = false;
+//          float xPos = this->X;
+//          ah->PlayAnim(ANIM_WALK);
+
+//          while (bombHits < BOMB_STUNS_BEFORE_FIRE && this->HP > 0) {
+//             xPos += (onLeft ? WALK_STEP : -WALK_STEP);
+//             this->X = Round(xPos);
+
+//             // Check if Link is pinned between the boss's front and a solid wall
+//             if (isLinkSquished(this, onLeft)) {
+//                eatAndSpitLink(this, ah, onLeft);
+//                ateLink = true;
+//                break;
+//             }
+
+//             // Check if bomb smoke hits the boss's face
+//             if (checkFaceBombHit(this, onLeft, LW_BOMBBLAST)) {
+//                ++bombHits;
+//                Audio->PlaySound(SFX_GASP);
+//                ah->PlayAnim(ANIM_STUN);
+//                NPCAnim::Waitframe(this, 60);
+//                ah->PlayAnim(ANIM_WALK);
+//             }
+
+//             NPCAnim::Waitframe(this);
+//          }
+
+//          if (this->HP <= 0)
+//             break;
+
+//          // 4. Fire breath phase + vulnerable stun (skipped if he just ate & spat Link)
+//          if (!ateLink) {
+//             breatheFire(this, ah, onLeft);
+
+//             // Vulnerable stun window: Super Bomb forces immediate retreat to pool
+//             ah->PlayAnim(ANIM_STUN);
+
+//             for (int t = 0; t < 180 && this->HP > 0; ++t) {
+//                if (checkFaceBombHit(this, onLeft, LW_SBOMBBLAST) || hitByLWeapon(this, LW_SBOMBBLAST))
+//                   break;
+
+//                NPCAnim::Waitframe(this);
+//             }
+//          }
+
+//          if (this->HP <= 0)
+//             break;
+
+//          // 5. Choose top or bottom lava pool, sink in, and regain a small amount of HP
+//          fromTop = (Rand(2) == 0);
+//          sinkAndHeal(this, ah, fromTop, maxHp);
+//       }
+
+//       // Stop boss music and trigger NPCAnim's built-in explosion sequence
+//       MUSIC_INHERIT->Play();
+//       ah->PlayDeathAnim(true);
+//    }
+
+//    void emergeAndRoar(npc n, AnimHandler ah, bool topPool) {
+//       n->X = POOL_CENTER_X;
+//       n->Y = topPool ? TOP_POOL_Y : BOTTOM_POOL_Y;
+//       n->Dir = topPool ? DIR_DOWN : DIR_UP;
+
+//       // Climb out (action frozen)
+//       ah->PlayAnim(ANIM_EMERGE);
+//       for (int i = 0; i < 45; ++i) {
+//          disableLink();
+//          NPCAnim::Waitframe(n);
+//       }
+
+//       // Roar & push Link toward the opposite lava pool (Link can resist the wind)
+//       Audio->PlaySound(SFX_ROAR);
+//       ah->PlayAnim(ANIM_ROAR);
+//       int pushDir = topPool ? DIR_DOWN : DIR_UP;
+//       float pushRem = 0;
+
+//       for (int i = 0; i < 80; ++i) {
+//          pushRem = pushHeroSmooth(pushDir, ROAR_PUSH_SPEED, pushRem);
+//          drawWindLines(pushDir);
+//          NPCAnim::Waitframe(n);
+//       }
+//    }
+
+//    void breatheFire(npc n, AnimHandler ah, bool facingRight) {
+//       Audio->PlaySound(SFX_FIRE);
+//       ah->PlayAnim(ANIM_FIRE_BREATH);
+//       int pushDir = facingRight ? DIR_RIGHT : DIR_LEFT;
+//       float pushRem = 0;
+
+//       for (int i = 0; i < 120 && n->HP > 0; ++i) {
+//          pushRem = pushHeroSmooth(pushDir, FIRE_PUSH_SPEED, pushRem);
+
+//          // Spawn fire stream across the 3-tile-high lane (Y = 64 to 96)
+//          if (i % 5 == 0) {
+//             eweapon fire = Screen->CreateEWeapon(EW_FIRE);
+//             fire->X = facingRight ? n->X + 32 : n->X - 16;
+//             fire->Y = 64 + Rand(33);
+//             fire->Dir = pushDir;
+//             fire->Step = 320;
+//             fire->Damage = n->Damage;
+//          }
+
+//          NPCAnim::Waitframe(n);
+//       }
+//    }
+
+//    bool isLinkSquished(npc n, bool bossMovingRight) {
+//       if (Abs(Hero->Y - (n->Y + 8)) > 24)
+//          return false;
+
+//       if (bossMovingRight) {
+//          bool touchingFront = (Hero->X <= n->X + 33 && Hero->X >= n->X + 16);
+//          return touchingFront && !canMoveGeneric(Hero->X, Hero->Y, 16, 16, DIR_RIGHT);
+//       }
+//       else {
+//          bool touchingFront = (Hero->X + 16 >= n->X - 1 && Hero->X <= n->X + 16);
+//          return touchingFront && !canMoveGeneric(Hero->X, Hero->Y, 16, 16, DIR_LEFT);
+//       }
+//    }
+
+//    void eatAndSpitLink(npc n, AnimHandler ah, bool wasMovingRight) {
+//       n->NoCollisionTimer = -1;
+//       ah->PlayAnim(ANIM_CHEW);
+
+//       // Hide Link inside the boss and chew with progressive damage
+//       int prevInvisTimer = Hero->InvisibleTimer;
+
+//       for (int i = 1; i <= 90; ++i) {
+//          disableLink();
+//          Hero->InvisibleTimer = 2;
+//          Hero->X = n->X + 8;
+//          Hero->Y = n->Y + 8;
+
+//          if (i % 30 == 0) {
+//             Audio->PlaySound(SFX_CHOMP);
+//             Hero->HP -= (i / 30) * 2; // Progressive damage: 2, 4, then 6
+//          }
+//          NPCAnim::Waitframe(n);
+//       }
+
+//       // Turn around and spit Link across the room into the opposite wall
+//       int spitDir = wasMovingRight ? DIR_LEFT : DIR_RIGHT;
+//       n->Dir = spitDir;
+//       Hero->InvisibleTimer = prevInvisTimer;
+
+//       while (canMoveGeneric(Hero->X, Hero->Y, 16, 16, spitDir)) {
+//          disableLink();
+//          for (int s = 0; s < 6; ++s) {
+//             if (canMoveGeneric(Hero->X, Hero->Y, 16, 16, spitDir))
+//                Hero->X += (spitDir == DIR_RIGHT ? 1 : -1);
+//          }
+//          NPCAnim::Waitframe(n);
+//       }
+
+//       // Impact damage on wall hit
+//       Audio->PlaySound(getHeroHitSound());
+//       Screen->Quake = 15;
+//       Hero->HP -= 4;
+//       n->NoCollisionTimer = 0;
+//    }
+
+//    void sinkAndHeal(npc n, AnimHandler ah, bool topPool, int maxHp) {
+//       n->Immortal = true;
+//       n->NoCollisionTimer = -1;
+//       n->X = POOL_CENTER_X;
+//       n->Y = topPool ? TOP_POOL_Y : BOTTOM_POOL_Y;
+//       n->Dir = topPool ? DIR_DOWN : DIR_UP;
+//       ah->PlayAnim(ANIM_SINK);
+
+//       NPCAnim::Waitframe(n, 45);
+
+//       n->HP = Min(maxHp, n->HP + HEAL_AMOUNT);
+//       ah->PlayAnim(-1);
+//       NPCAnim::Waitframe(n, 30);
+//    }
+
+//    bool checkFaceBombHit(npc n, bool facingRight, int weaponType) {
+//       int faceX = facingRight ? n->X + 16 : n->X;
+//       for (int i = Screen->NumLWeapons; i >= 1; --i) {
+//          lweapon lw = Screen->LoadLWeapon(i);
+//          if (lw->Type == weaponType && lw->isValid()) {
+//             if (RectCollision(faceX, n->Y, faceX + 16, n->Y + 32, lw->X, lw->Y, lw->X + lw->HitWidth, lw->Y + lw->HitHeight)) {
+//                lw->NoCollisionTimer = -1;
+//                return true;
+//             }
+//          }
+//       }
+//       return false;
+//    }
+
+//    float pushHeroSmooth(int dir, float speed, float remainder) {
+//       remainder += speed;
+//       int pixels = Floor(remainder);
+//       remainder -= pixels;
+
+//       for (int i = 0; i < pixels; ++i) {
+//          if (canMoveGeneric(Hero->X, Hero->Y, 16, 16, dir)) {
+//             if (dir == DIR_UP) --Hero->Y;
+//             else if (dir == DIR_DOWN) ++Hero->Y;
+//             else if (dir == DIR_LEFT) --Hero->X;
+//             else if (dir == DIR_RIGHT) ++Hero->X;
+//          }
+//       }
+//       return remainder;
+//    }
+
+//   // Draws subtle white wind streaks across the bridge during the roar
+//    void drawWindLines(int dir) {
+//       for (int i = 0; i < 4; ++i) {
+//          int wx = Rand(32, 224);
+//          int wy = Rand(48, 128);
+//          int wy2 = (dir == DIR_DOWN) ? wy + 10 : wy - 10;
+
+//          Screen->Line(5, wx, wy, wx, wy2, 0x01, 1, 0, 0, 0, OP_TRANS);
+//       }
+//    }
+// }
+
+
+namespace BigBadDodongo {
+   using namespace EnemyNamespace;
+   using namespace NPCAnim;
+   using namespace NPCAnim::Utility;
+
+   // --- Exact Screen Coordinates from 16x11 Grid ---
+   CONFIG POOL_CENTER_X = 88;         // Centered in cols 3-10 (X=48..176) for a 48px/64px wide vertical sprite
+   CONFIG TOP_POOL_Y = 16;            // Top lava pool Y for 64px (4-tile) tall sprite
+   CONFIG BOTTOM_POOL_Y = 96;         // Bottom lava pool Y for 64px (4-tile) tall sprite
+   CONFIG LANE_Y = 64;                // Centered in rows 4-6 (Y=64..112) for a 48px (3-tile) tall horizontal sprite
+   CONFIG LEFT_START_X = 16;          // Left wall edge (Col 1)
+   CONFIG RIGHT_START_X = 144;        // Right entrance (240 - 96 for a 6-tile wide boss)
+
+   // --- Direct Tile IDs from Pages 206-208 ---
+   CONFIG TILE_WALK_LEFT = 53560;     // 6x3, 3 frames (Page 206)
+
+   CONFIG TILE_ROAR_DOWN = 53700;     // 4x4, 2 frames for top lava pool (Page 206)
+   CONFIG TILE_ROAR_UP = 53709;       // 4x4, 2 frames for bottom lava pool (Page 206)
+   CONFIG TILE_ROAR_LEFT = 53820;     // 6x3, 2 frames for fire/chew left (Page 207)
+
+   CONFIG TILE_STUN_LEFT = 54089;     // 4x3 bloated left sprite (Page 208)
+   CONFIG TILE_TURN_FRONT = 54224;    // 3x3 front-facing turn sprite (Page 208)
+
+   // --- Gameplay Tuning ---
+   CONFIG WALK_STEP = 0.4;            // Pixels per frame advancing toward Link
+   CONFIG BOMB_STUNS_BEFORE_FIRE = 3; // Normal bomb hits to trigger fire breath
+   CONFIG HEAL_AMOUNT = 16;           // HP regained when sinking into lava
+   CONFIG ROAR_PUSH_SPEED = 1.35;     // Vertical wind push speed (px/frame)
+   CONFIG FIRE_PUSH_SPEED = 1.85;     // Horizontal fire wind push speed (px/frame)
+   CONFIG SFX_ROAR = 60;
+   CONFIG SFX_FIRE = 61;
+   CONFIG SFX_CHOMP = 62;
+
+   enum BossAnims {
+      ANIM_WALK,
+      ANIM_ROAR_UP,
+      ANIM_ROAR_DOWN,
+      ANIM_ROAR_SIDE,
+      ANIM_STUN_SIDE,
+      ANIM_TURN_FRONT
+   };
+
+   npc script BigBadDodongo {
+      void run() {
+         int maxHp = this->HP;
+         this->CSet = 8; // Enforce CSet 8 so palette matches Pages 206-208
+
+         // Save the vulnerable defenses configured in the Enemy Editor, then block attacks until stunned
+         int vulnDefenses[MAX_DEFENSE];
+         StoreDefenses(this, vulnDefenses);
+         vulnDefenses[NPCD_BOMB] = NPCDT_IGNORE;
+         SetAllDefenses(this, NPCDT_BLOCK);
+
+         // Initialize NPCAnim handler (6x3 horizontal base size; no ADF_FLIPRIGHT needed since BossWaitframe draws FLIP_HORIZONTAL)
+         AnimHandler ah = new AnimHandler(this);
+         ah->SetHitbox(6, 3);
+
+         // Horizontal walk animation (6x3, 3 frames)
+         ah->AddAnim(ANIM_WALK, TILE_WALK_LEFT, 3, 8, ADF_NORELATIVE);
+         ah->ExtendAnim(ANIM_WALK, 6, 3, {4, 4, 4, 4}, {4, 4, 4, 4}, NULL, NULL);
+
+         // Lava pool emerge/roar/sink animations (4x4, 2 frames on Page 206)
+         ah->AddAnim(ANIM_ROAR_UP, TILE_ROAR_UP, 2, 10, ADF_NORELATIVE);
+         ah->ExtendAnim(ANIM_ROAR_UP, 4, 4, {4, 4, 4, 4}, {4, 4, 4, 4}, NULL, NULL);
+
+         ah->AddAnim(ANIM_ROAR_DOWN, TILE_ROAR_DOWN, 2, 10, ADF_NORELATIVE);
+         ah->ExtendAnim(ANIM_ROAR_DOWN, 4, 4, {4, 4, 4, 4}, {4, 4, 4, 4}, NULL, NULL);
+
+         // Horizontal fire/chew animation (6x3, 2 frames)
+         ah->AddAnim(ANIM_ROAR_SIDE, TILE_ROAR_LEFT, 2, 8, ADF_NORELATIVE);
+         ah->ExtendAnim(ANIM_ROAR_SIDE, 6, 3, {4, 4, 4, 4}, {4, 4, 4, 4}, NULL, NULL);
+
+         // Still bloated stun tile (4x3)
+         ah->AddAnim(ANIM_STUN_SIDE, TILE_STUN_LEFT, 1, 60, ADF_NORELATIVE);
+         ah->ExtendAnim(ANIM_STUN_SIDE, 4, 3, {4, 4, 4, 4}, {4, 4, 4, 4}, NULL, NULL);
+
+         // Still front turn tile (3x3)
+         ah->AddAnim(ANIM_TURN_FRONT, TILE_TURN_FRONT, 1, 60, ADF_NORELATIVE);
+         ah->ExtendAnim(ANIM_TURN_FRONT, 3, 3, {4, 4, 4, 4}, {4, 4, 4, 4}, NULL, NULL);
+
+         // Hide boss during the initial 3-second wander window
+         this->Immortal = true;
+         ah->PlayAnim(-1);
+
+         // 1. Wait 3 seconds (180 frames) while Link can wander
+         BossWaitframe(this, ah, 180);
+
+         bool fromTop = (Rand(2) == 0);
+
+         while (this->HP > 0) {
+            // 2. Freeze action, emerge from top or bottom lava pool, and roar
+            emergeAndRoar(this, ah, fromTop);
+
+            // Spawn on the side opposite Link for the horizontal Demon Wall push
+            bool onLeft = (Hero->X > 120);
+            this->X = onLeft ? LEFT_START_X : RIGHT_START_X;
+            this->Y = LANE_Y;
+            this->Dir = onLeft ? DIR_RIGHT : DIR_LEFT;
+
+            this->Immortal = false;
+            this->NoCollisionTimer = 0;
+
+            // 3. Slowly advance left/right until bombed enough times or Link is squished
+            int bombHits = 0;
+            bool ateLink = false;
+            float xPos = this->X;
+            ah->PlayAnim(ANIM_WALK);
+
+            while (bombHits < BOMB_STUNS_BEFORE_FIRE && this->HP > 0) {
+               xPos += (onLeft ? WALK_STEP : -WALK_STEP);
+               this->X = Round(xPos);
+
+               // Check if Link is pinned between the boss's front and a solid wall
+               if (isLinkSquished(this, onLeft)) {
+                  eatAndSpitLink(this, ah, onLeft);
+                  ateLink = true;
+                  break;
+               }
+
+               // Turn around if he reaches the opposite end of the room without catching Link
+               if ((onLeft && xPos >= RIGHT_START_X) || (!onLeft && xPos <= LEFT_START_X)) {
+                  xPos = onLeft ? RIGHT_START_X : LEFT_START_X;
+                  this->X = xPos;
+                  int prevDir = this->Dir;
+                  this->Dir = DIR_DOWN;
+                  ah->PlayAnim(ANIM_TURN_FRONT);
+                  BossWaitframe(this, ah, 15);
+
+                  onLeft = !onLeft;
+                  this->Dir = onLeft ? DIR_RIGHT : DIR_LEFT;
+                  ah->PlayAnim(ANIM_WALK);
+               }
+
+               // Check if bomb smoke hits the boss's face (inhales bomb -> bloated stun sprite)
+               if (checkFaceBombHit(this, onLeft, LW_BOMBBLAST)) {
+                  ++bombHits;
+                  Audio->PlaySound(SFX_GASP);
+                  ah->PlayAnim(ANIM_STUN_SIDE);
+                  BossWaitframe(this, ah, 60);
+                  ah->PlayAnim(ANIM_WALK);
+               }
+
+               BossWaitframe(this, ah);
+            }
+
+            if (this->HP <= 0)
+               break;
+
+            // 4. Fire breath phase + vulnerable stun (skipped if he just ate & spat Link)
+            if (!ateLink) {
+               breatheFire(this, ah, onLeft);
+
+               SetDefenses(this, vulnDefenses);
+               ah->PlayAnim(ANIM_STUN_SIDE);
+
+               for (int t = 0; t < 180 && this->HP > 0; ++t) {
+                  if (checkFaceBombHit(this, onLeft, LW_SBOMBBLAST) || hitByLWeapon(this, LW_SBOMBBLAST))
+                     break;
+
+                  BossWaitframe(this, ah);
+               }
+
+               SetAllDefenses(this, NPCDT_BLOCK);
+            }
+
+            if (this->HP <= 0)
+               break;
+
+            // 5. Choose top or bottom lava pool, sink in, and regain a small amount of HP
+            fromTop = (Rand(2) == 0);
+            sinkAndHeal(this, ah, fromTop, maxHp);
+         }
+
+         MUSIC_INHERIT->Play();
+         ah->PlayDeathAnim(true);
+      }
+   }
+
+   // Wrapper around NPCAnim::Waitframe that draws multi-tile sprites cleanly flipped via Screen->DrawTile when facing right
+   void BossWaitframe(npc n, AnimHandler ah) {
+      int origDrawX = n->DrawXOffset;
+      bool customFlip = (n->Dir == DIR_RIGHT && origDrawX > -500);
+
+      if (customFlip) {
+         Screen->DrawTile(2, n->X + origDrawX, n->Y + n->DrawYOffset - n->Z, n->Tile, n->TileWidth, n->TileHeight, n->CSet, -1, -1, 0, 0, 0, FLIP_HORIZONTAL, true, OP_OPAQUE);
+         n->DrawXOffset = -1000;
+      }
+
+      NPCAnim::Waitframe(n);
+
+      if (customFlip)
+         n->DrawXOffset = origDrawX;
+   }
+
+   void BossWaitframe(npc n, AnimHandler ah, int frames) {
+      for (int i = 0; i < frames; ++i)
+         BossWaitframe(n, ah);
+   }
+
+   void emergeAndRoar(npc n, AnimHandler ah, bool topPool) {
+      n->X = POOL_CENTER_X;
+      n->Y = topPool ? TOP_POOL_Y : BOTTOM_POOL_Y;
+      n->Dir = topPool ? DIR_DOWN : DIR_UP;
+
+      // Climb out of pool (action frozen)
+      ah->PlayAnim(topPool ? ANIM_ROAR_DOWN : ANIM_ROAR_UP);
+      for (int i = 0; i < 45; ++i) {
+         disableLink();
+         BossWaitframe(n, ah);
+      }
+
+      // Roar & push Link toward the opposite lava pool
+      Audio->PlaySound(SFX_ROAR);
+      int pushDir = topPool ? DIR_DOWN : DIR_UP;
+      float pushRem = 0;
+
+      for (int i = 0; i < 80; ++i) {
+         pushRem = pushHeroSmooth(pushDir, ROAR_PUSH_SPEED, pushRem);
+         drawWindLines(pushDir);
+         BossWaitframe(n, ah);
+      }
+   }
+
+   void breatheFire(npc n, AnimHandler ah, bool facingRight) {
+      Audio->PlaySound(SFX_FIRE);
+      ah->PlayAnim(ANIM_ROAR_SIDE);
+      int pushDir = facingRight ? DIR_RIGHT : DIR_LEFT;
+      float pushRem = 0;
+
+      for (int i = 0; i < 120 && n->HP > 0; ++i) {
+         pushRem = pushHeroSmooth(pushDir, FIRE_PUSH_SPEED, pushRem);
+
+         if (i % 5 == 0) {
+            eweapon fire = Screen->CreateEWeapon(EW_FIRE);
+            fire->X = facingRight ? n->X + (n->TileWidth * 16) - 8 : n->X - 8;
+            fire->Y = 64 + Rand(33);
+            fire->Dir = pushDir;
+            fire->Step = 320;
+            fire->Damage = n->Damage;
+         }
+
+         BossWaitframe(n, ah);
+      }
+   }
+      bool isLinkSquished(npc n, bool bossMovingRight) {
+      if (Abs(Hero->Y - (n->Y + 16)) > 24)
+         return false;
+
+      int frontEdge = n->X + (n->TileWidth * 16);
+      if (bossMovingRight) {
+         bool touchingFront = (Hero->X <= frontEdge - 3 && Hero->X >= frontEdge - 24);
+         return touchingFront && !canMoveGeneric(Hero->X, Hero->Y, 16, 16, DIR_RIGHT);
+      }
+      else {
+         bool touchingFront = (Hero->X + 16 >= n->X + 3 && Hero->X <= n->X + 24);
+         return touchingFront && !canMoveGeneric(Hero->X, Hero->Y, 16, 16, DIR_LEFT);
+      }
+   }
+
+   void eatAndSpitLink(npc n, AnimHandler ah, bool wasMovingRight) {
+      n->NoCollisionTimer = -1;
+      ah->PlayAnim(ANIM_ROAR_SIDE);
+
+      int prevInvisTimer = Hero->InvisibleTimer;
+
+      for (int i = 1; i <= 90; ++i) {
+         disableLink();
+         Hero->InvisibleTimer = 2;
+         Hero->X = n->X + ((n->TileWidth * 16) / 2) - 8;
+         Hero->Y = n->Y + 16;
+
+         if (i % 30 == 0) {
+            Audio->PlaySound(SFX_CHOMP);
+            Hero->HP -= (i / 30) * 2;
+         }
+         BossWaitframe(n, ah);
+      }
+
+      n->Dir = DIR_DOWN;
+      ah->PlayAnim(ANIM_TURN_FRONT);
+      BossWaitframe(n, ah, 10);
+
+      int spitDir = wasMovingRight ? DIR_LEFT : DIR_RIGHT;
+      n->Dir = spitDir;
+      ah->PlayAnim(ANIM_ROAR_SIDE);
+      Hero->InvisibleTimer = prevInvisTimer;
+
+      Hero->X = (spitDir == DIR_RIGHT) ? n->X + (n->TileWidth * 16) - 8 : n->X - 8;
+
+      while (canMoveGeneric(Hero->X, Hero->Y, 16, 16, spitDir)) {
+         disableLink();
+         for (int s = 0; s < 6; ++s) {
+            if (canMoveGeneric(Hero->X, Hero->Y, 16, 16, spitDir))
+               Hero->X += (spitDir == DIR_RIGHT ? 1 : -1);
+         }
+         BossWaitframe(n, ah);
+      }
+
+      Audio->PlaySound(getHeroHitSound());
+      Screen->Quake = 15;
+      Hero->HP -= 4;
+      n->NoCollisionTimer = 0;
+   }
+
+   void sinkAndHeal(npc n, AnimHandler ah, bool topPool, int maxHp) {
+      n->Immortal = true;
+      n->NoCollisionTimer = -1;
+      n->X = POOL_CENTER_X;
+      n->Y = topPool ? TOP_POOL_Y : BOTTOM_POOL_Y;
+      n->Dir = topPool ? DIR_DOWN : DIR_UP;
+      ah->PlayAnim(topPool ? ANIM_ROAR_DOWN : ANIM_ROAR_UP);
+
+      BossWaitframe(n, ah, 45);
+
+      n->HP = Min(maxHp, n->HP + HEAL_AMOUNT);
+      ah->PlayAnim(-1);
+      BossWaitframe(n, ah, 30);
+   }
+
+   bool checkFaceBombHit(npc n, bool facingRight, int weaponType) {
+      int faceX = facingRight ? n->X + (n->TileWidth * 16) - 24 : n->X;
+      for (int i = Screen->NumLWeapons; i >= 1; --i) {
+         lweapon lw = Screen->LoadLWeapon(i);
+         if (lw->Type == weaponType && lw->isValid()) {
+            if (RectCollision(faceX, n->Y, faceX + 24, n->Y + (n->TileHeight * 16), lw->X, lw->Y, lw->X + lw->HitWidth, lw->Y + lw->HitHeight)) {
+               lw->NoCollisionTimer = -1;
+               return true;
+            }
+         }
+      }
+      return false;
+   }
+
+   float pushHeroSmooth(int dir, float speed, float remainder) {
+      remainder += speed;
+      int pixels = Floor(remainder);
+      remainder -= pixels;
+
+      for (int i = 0; i < pixels; ++i) {
+         if (canMoveGeneric(Hero->X, Hero->Y, 16, 16, dir)) {
+            if (dir == DIR_UP) --Hero->Y;
+            else if (dir == DIR_DOWN) ++Hero->Y;
+            else if (dir == DIR_LEFT) --Hero->X;
+            else if (dir == DIR_RIGHT) ++Hero->X;
+         }
+      }
+      return remainder;
+   }
+
+   void drawWindLines(int dir) {
+      for (int i = 0; i < 4; ++i) {
+         int wx = Rand(32, 224);
+         int wy = Rand(48, 128);
+         int wy2 = (dir == DIR_DOWN) ? wy + 10 : wy - 10;
+
+         Screen->Line(5, wx, wy, wx, wy2, 0x01, 1, 0, 0, 0, OP_TRANS);
+      }
    }
 }
 

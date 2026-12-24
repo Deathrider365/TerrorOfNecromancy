@@ -909,6 +909,8 @@ namespace IntroMovie {
             Waitframe();
          }
 
+        //TODO add a black fadeout
+
          introSequenceOutro(dmap, screen);
       }
    }
