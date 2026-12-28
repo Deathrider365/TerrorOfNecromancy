@@ -6140,8 +6140,8 @@ namespace DodongoKing {
    CONFIG LEFT_START_X = 16;          // Left wall edge (Col 1)
    CONFIG RIGHT_START_X = 144;        // Right entrance (240 - 96 for a 6-tile wide boss)
 
-   // --- Direct Tile IDs from Pages 206-208 ---
-   CONFIG TILE_WALK_LEFT = 53560;     // 6x3, 3 frames (Page 206)
+   CONFIG TILE_WALK_UP = 53300;
+   CONFIG TILE_WALK_LEFT = 53560;
 
    CONFIG TILE_ROAR_DOWN = 53700;     // 4x4, 2 frames for top lava pool (Page 206)
    CONFIG TILE_ROAR_UP = 53709;       // 4x4, 2 frames for bottom lava pool (Page 206)
@@ -6172,19 +6172,18 @@ namespace DodongoKing {
    npc script DodongoKing {
       void run() {
          int maxHp = this->HP;
-         this->CSet = 8; // Enforce CSet 8 so palette matches Pages 206-208
 
-         // Save the vulnerable defenses configured in the Enemy Editor, then block attacks until stunned
          int vulnDefenses[MAX_DEFENSE];
          StoreDefenses(this, vulnDefenses);
          vulnDefenses[NPCD_BOMB] = NPCDT_IGNORE;
          SetAllDefenses(this, NPCDT_BLOCK);
 
-         // Initialize NPCAnim handler (6x3 horizontal base size; no ADF_FLIPRIGHT needed since BossWaitframe draws FLIP_HORIZONTAL)
          AnimHandler ah = new AnimHandler(this);
          ah->SetHitbox(6, 3);
 
-         // Horizontal walk animation (6x3, 3 frames)
+         ah->AddAnim(ANIM_WALK, TILE_WALK_UP, 3, 8, ADF_NORELATIVE);
+         ah->ExtendAnim(ANIM_WALK, 6, 3, {4, 4, 4, 4}, {4, 4, 4, 4}, NULL, NULL);
+
          ah->AddAnim(ANIM_WALK, TILE_WALK_LEFT, 3, 8, ADF_NORELATIVE);
          ah->ExtendAnim(ANIM_WALK, 6, 3, {4, 4, 4, 4}, {4, 4, 4, 4}, NULL, NULL);
 
@@ -6212,7 +6211,7 @@ namespace DodongoKing {
          ah->PlayAnim(-1);
 
          // 1. Wait 3 seconds (180 frames) while Link can wander
-         BossWaitframe(this, ah, 180);
+         DodongoKingWaitframe(this, ah, 180);
 
          bool fromTop = (Rand(2) == 0);
 
@@ -6253,7 +6252,7 @@ namespace DodongoKing {
                   int prevDir = this->Dir;
                   this->Dir = DIR_DOWN;
                   ah->PlayAnim(ANIM_TURN_FRONT);
-                  BossWaitframe(this, ah, 15);
+                  DodongoKingWaitframe(this, ah, 15);
 
                   onLeft = !onLeft;
                   this->Dir = onLeft ? DIR_RIGHT : DIR_LEFT;
@@ -6265,11 +6264,11 @@ namespace DodongoKing {
                   ++bombHits;
                   Audio->PlaySound(SFX_GASP);
                   ah->PlayAnim(ANIM_STUN_SIDE);
-                  BossWaitframe(this, ah, 60);
+                  DodongoKingWaitframe(this, ah, 60);
                   ah->PlayAnim(ANIM_WALK);
                }
 
-               BossWaitframe(this, ah);
+               DodongoKingWaitframe(this, ah);
             }
 
             if (this->HP <= 0)
@@ -6286,7 +6285,7 @@ namespace DodongoKing {
                   if (checkFaceBombHit(this, onLeft, LW_SBOMBBLAST) || hitByLWeapon(this, LW_SBOMBBLAST))
                      break;
 
-                  BossWaitframe(this, ah);
+                  DodongoKingWaitframe(this, ah);
                }
 
                SetAllDefenses(this, NPCDT_BLOCK);
@@ -6306,7 +6305,7 @@ namespace DodongoKing {
    }
 
    // Wrapper around NPCAnim::Waitframe that draws multi-tile sprites cleanly flipped via Screen->DrawTile when facing right
-   void BossWaitframe(npc n, AnimHandler ah) {
+   void DodongoKingWaitframe(npc n, AnimHandler ah) {
       int origDrawX = n->DrawXOffset;
       bool customFlip = (n->Dir == DIR_RIGHT && origDrawX > -500);
 
@@ -6321,9 +6320,9 @@ namespace DodongoKing {
          n->DrawXOffset = origDrawX;
    }
 
-   void BossWaitframe(npc n, AnimHandler ah, int frames) {
+   void DodongoKingWaitframe(npc n, AnimHandler ah, int frames) {
       for (int i = 0; i < frames; ++i)
-         BossWaitframe(n, ah);
+         DodongoKingWaitframe(n, ah);
    }
 
    void emergeAndRoar(npc n, AnimHandler ah, bool topPool) {
@@ -6335,7 +6334,7 @@ namespace DodongoKing {
       ah->PlayAnim(topPool ? ANIM_ROAR_DOWN : ANIM_ROAR_UP);
       for (int i = 0; i < 45; ++i) {
          disableLink();
-         BossWaitframe(n, ah);
+         DodongoKingWaitframe(n, ah);
       }
 
       // Roar & push Link toward the opposite lava pool
@@ -6346,7 +6345,7 @@ namespace DodongoKing {
       for (int i = 0; i < 80; ++i) {
          pushRem = pushHeroSmooth(pushDir, ROAR_PUSH_SPEED, pushRem);
          drawWindLines(pushDir);
-         BossWaitframe(n, ah);
+         DodongoKingWaitframe(n, ah);
       }
    }
 
@@ -6368,10 +6367,11 @@ namespace DodongoKing {
             fire->Damage = n->Damage;
          }
 
-         BossWaitframe(n, ah);
+         DodongoKingWaitframe(n, ah);
       }
    }
-      bool isLinkSquished(npc n, bool bossMovingRight) {
+
+   bool isLinkSquished(npc n, bool bossMovingRight) {
       if (Abs(Hero->Y - (n->Y + 16)) > 24)
          return false;
 
@@ -6402,12 +6402,12 @@ namespace DodongoKing {
             Audio->PlaySound(SFX_CHOMP);
             Hero->HP -= (i / 30) * 2;
          }
-         BossWaitframe(n, ah);
+         DodongoKingWaitframe(n, ah);
       }
 
       n->Dir = DIR_DOWN;
       ah->PlayAnim(ANIM_TURN_FRONT);
-      BossWaitframe(n, ah, 10);
+      DodongoKingWaitframe(n, ah, 10);
 
       int spitDir = wasMovingRight ? DIR_LEFT : DIR_RIGHT;
       n->Dir = spitDir;
@@ -6422,7 +6422,7 @@ namespace DodongoKing {
             if (canMoveGeneric(Hero->X, Hero->Y, 16, 16, spitDir))
                Hero->X += (spitDir == DIR_RIGHT ? 1 : -1);
          }
-         BossWaitframe(n, ah);
+         DodongoKingWaitframe(n, ah);
       }
 
       Audio->PlaySound(getHeroHitSound());
@@ -6439,11 +6439,11 @@ namespace DodongoKing {
       n->Dir = topPool ? DIR_DOWN : DIR_UP;
       ah->PlayAnim(topPool ? ANIM_ROAR_DOWN : ANIM_ROAR_UP);
 
-      BossWaitframe(n, ah, 45);
+      DodongoKingWaitframe(n, ah, 45);
 
       n->HP = Min(maxHp, n->HP + HEAL_AMOUNT);
       ah->PlayAnim(-1);
-      BossWaitframe(n, ah, 30);
+      DodongoKingWaitframe(n, ah, 30);
    }
 
    bool checkFaceBombHit(npc n, bool facingRight, int weaponType) {
