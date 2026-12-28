@@ -6127,7 +6127,7 @@ namespace Quickknife { //TODO reference ForceLinkInLv9Boss for forcing link into
 // }
 
 
-namespace BigBadDodongo {
+namespace DodongoKing {
    using namespace EnemyNamespace;
    using namespace NPCAnim;
    using namespace NPCAnim::Utility;
@@ -6169,7 +6169,7 @@ namespace BigBadDodongo {
       ANIM_TURN_FRONT
    };
 
-   npc script BigBadDodongo {
+   npc script DodongoKing {
       void run() {
          int maxHp = this->HP;
          this->CSet = 8; // Enforce CSet 8 so palette matches Pages 206-208

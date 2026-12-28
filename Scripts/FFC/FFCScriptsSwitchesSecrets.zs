@@ -401,15 +401,18 @@ ffc script SwitchRemote {
 @Author("Moosh, Modified by Deathrider365")
 ffc script SwitchTrap {
    // clang-format on
-   void run(int enemyCount, int perm, int enemy1, int enemy2, int enemy3, int screenD, int fallSpeed) {
+   void run(int enemyCount, int perm, int enemy1, int enemy2, int enemy3, int screenD, int fallSpeed, bool isVisible) {
       if (getScreenD(screenD)) {
-         this->Data++;
+         if (isVisible)
+            this->Data++;
+
          Quit();
       }
 
       until (switchPressed(this->X, this->Y, false, true)) Waitframe();
 
-      this->Data++;
+      if (isVisible)
+         this->Data++;
 
       Audio->PlaySound(SFX_SWITCH_PRESS);
       Audio->PlayEnhancedMusic("FSA - Mini Boss Battle.ogg", 1);
