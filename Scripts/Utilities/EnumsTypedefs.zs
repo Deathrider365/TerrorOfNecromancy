@@ -335,7 +335,10 @@ enum Sprite {
 
    SPR_SPARKLES = 156,
 
-   SPR_BALL = 94
+   SPR_BALL = 94,
+
+   SPR_SHADOW_SMALL = 50,
+   SPR_SHADOW_LARGE = 51
 };
 
 enum Counters {

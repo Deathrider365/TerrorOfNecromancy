@@ -215,10 +215,10 @@ ffc script Shutter {
    }
 
    bool checkEnemies() {
-      // return Screen->NumNPCs > 0;
       for (int i = Screen->NumNPCs; i >= 1; i--) {
          npc n = Screen->LoadNPC(i);
-         if (n->Type != NPCT_PROJECTILE && n->Type != NPCT_FAIRY && n->Type != NPCT_TRAP && n->Type != NPCT_GUY)
+
+         if (n->Type != NPCT_PROJECTILE && n->Type != NPCT_FAIRY && n->Type != NPCT_TRAP && n->Type != NPCT_GUY && !n->Flags[NPCF_NOT_BEATABLE])
             if (!(SizeOfArray(n->Flags) & (1 << 3)))
                return false;
       }
