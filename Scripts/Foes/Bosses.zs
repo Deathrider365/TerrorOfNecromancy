@@ -6217,6 +6217,20 @@ namespace DodongoKing {
             setScreenD(SCREEND_DID_INTRO, true);
          }
 
+         bool walkingRight = true;
+
+         loop() {
+            ah->PlayAnim(ANIM_WALK_RIGHT);
+
+            if (this->X >= 128 && Hero->X < this->X) {
+               walkingRight = false;
+               ah->PlayAnim(ANIM_WALK_LEFT);
+            }
+
+
+            DodongoKingWaitframe(this, ah);
+         }
+
          // while (this->HP > 0) {
          //    // Spawn on the side opposite Link for the horizontal Demon Wall push
          //    bool onLeft = (Hero->X > 120);
@@ -6366,6 +6380,22 @@ namespace DodongoKing {
       for (int i = 0; i < 180; i++)
          DodongoKingWaitframe(this, ah);
 
+      Hero->Jump = 1;
+
+      for (int i = 0; i < 90; i++) {
+         if (Hero->Z < 1)
+            Hero->Jump = 1;
+
+         Screen->Quake = 1;
+
+         if (i % 12 == 0) {
+            Audio->PlaySound(SFX_FF1_RUMBLE1);
+            Audio->PlaySound(SFX_FF1_RUMBLE2);
+         }
+
+         DodongoKingWaitframe(this, ah);
+      }
+
       until (Abs(Hero->X - 224) < 2 && Abs(Hero->Y - 80) < 2) {
          NoAction();
 
@@ -6389,6 +6419,8 @@ namespace DodongoKing {
          DodongoKingWaitframe(this, ah);
       }
 
+      Audio->PlaySound(SFX_FF1_RUMBLE1);
+      Audio->PlaySound(SFX_FF1_RUMBLE2);
       Screen->Quake = 90;
 
       //TODO make rocks fall after he lands
@@ -6400,6 +6432,7 @@ namespace DodongoKing {
 
       this->Y -= 16;
       ah->PlayAnim(ANIM_ROAR_RIGHT_INTRO);
+      Audio->PlaySound(SFX_OOT_KING_DODONGO_SCREAM);
 
       for (int i = 0; i < 120; i++) {
          NoAction();
