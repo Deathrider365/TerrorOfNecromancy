@@ -1,11 +1,14 @@
 # Docs:
 # https://clang.llvm.org/docs/ClangFormatStyleOptions.html
 
+BasedOnStyle: LLVM
 IndentWidth: 3
+TabWidth: 3
+UseTab: Never
 NamespaceIndentation: All
+FixNamespaceComments: false
 IndentCaseLabels: true
 AlignAfterOpenBracket: false
-UseTab: false
 ColumnLimit: 300
 AllowShortEnumsOnASingleLine: false
 AllowShortCaseLabelsOnASingleLine: true

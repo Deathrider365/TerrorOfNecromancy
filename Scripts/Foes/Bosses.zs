@@ -109,7 +109,7 @@ namespace LeviathanNamespace {
          Audio->PlaySound(SFX_SPLASH);
          splash(this->X + 64, 100);
 
-         loop () {
+         loop() {
             attack = attackChoice(this, vars);
 
             int riseAnim = 120;
@@ -806,8 +806,6 @@ namespace LeviathanNamespace {
 @InitD0("spawnCondition"),
 @InitDHelp0("1 - Secrets . N/A\n 2 - Proximity . Distance in px away to trigger\n 3 - Item . ItemId")
 npc script Legionnaire {
-   // clang-format on
-
    using namespace EnemyNamespace;
    using namespace NPCAnim;
    using namespace NPCAnim::Utility;
@@ -840,7 +838,7 @@ npc script Legionnaire {
       int timeToSpawnAnother = 0;
       int attack = -1;
 
-      if (!Screen->ComboF[ComboAt(this->X + 8, this->Y + 8)]) { //TODO enhance to check CF_ENEMY0-CF_ENEMY9
+      if (!Screen->ComboF[ComboAt(this->X + 8, this->Y + 8)]) { // TODO enhance to check CF_ENEMY0-CF_ENEMY9
          this->X = 120;
          this->Y = 80;
          // this->Z = 0;
@@ -853,20 +851,14 @@ npc script Legionnaire {
          int condition = Floor(spawnCondition);
          int conditionModifier = (spawnCondition % 1) / 1L;
 
-         switch(condition) {
-            case SPAWN_CONDITION_SECRETS:
-               until (Screen->State[ST_SECRET]) Waitframe();
-               break;
-            case SPAWN_CONDITION_PROXIMITY:
-               until (Distance(this->X + 8, this->Y + 8, Hero->X + 8, Hero->Y + 8) < conditionModifier) Waitframe();
-               break;
-            case SPAWN_CONDITION_ITEM:
-               until (Hero->Item[conditionModifier]) Waitframe();
-               break;
+         switch (condition) {
+            case SPAWN_CONDITION_SECRETS: until(Screen->State[ST_SECRET]) Waitframe(); break;
+            case SPAWN_CONDITION_PROXIMITY: until(Distance(this->X + 8, this->Y + 8, Hero->X + 8, Hero->Y + 8) < conditionModifier) Waitframe(); break;
+            case SPAWN_CONDITION_ITEM: until(Hero->Item[conditionModifier]) Waitframe(); break;
          }
       }
 
-      unless (IS_CLONE) Audio->PlayMusic(MUSIC_LEGIONNAIRE_BATTLE);
+      unless(IS_CLONE) Audio->PlayMusic(MUSIC_LEGIONNAIRE_BATTLE);
 
       // Intro Animation
       if (!getScreenD(INTRO_SCREEND))
@@ -1080,7 +1072,7 @@ npc script Legionnaire {
       this->Jump = getJumpLength(distance / 2, true);
       this->Z = 2;
       Audio->PlaySound(SFX_JUMP);
-      this->ASpeed = this->ASpeed / 2; //TODO this makes him flash for some reason
+      this->ASpeed = this->ASpeed / 2; // TODO this makes him flash for some reason
 
       int currentLinkPositionX = Hero->X + 8;
       int currentLinkPositionY = Hero->Y + 8;
@@ -1212,7 +1204,7 @@ namespace ShamblesNamespace {
 
          Waitframes(15);
 
-         Audio->PlayEnhancedMusic("Metroid Prime - Parasite Queen.ogg"); //TODO dont refer to music files directly (I already added the legionnaire music to the engine)
+         Audio->PlayEnhancedMusic("Metroid Prime - Parasite Queen.ogg"); // TODO dont refer to music files directly (I already added the legionnaire music to the engine)
 
          if (firstRun) {
             introCutscene(this);
@@ -1225,7 +1217,7 @@ namespace ShamblesNamespace {
 
          submerge(this, 8);
 
-         loop () {
+         loop() {
             attack = chooseAttack(attack);
 
             ShamblesWaitframe(this, this->HP < MAX_HP * DIFFICULTY_MULTIPLIER ? 90 : 120);
@@ -1257,7 +1249,7 @@ namespace ShamblesNamespace {
                         if (this->HP < MAX_HP * DIFFICULTY_MULTIPLIER && i % 3 == 0) {
                            eweapon poisonTrail = FireEWeaponDegAngle(EW_SCRIPT10, this->X + Rand(-2, 2), this->Y + Rand(-2, 2), 0, 0, DMG_CLOUD, SPR_POISON_CLOUD, SFX_SIZZLE);
                            poisonTrail->Unblockable = UNBLOCK_ALL;
-                           poisonTrail->Timeout = 60; //Maybe have the poison stay forever in paladin... ha! it already does this!
+                           poisonTrail->Timeout = 60; // Maybe have the poison stay forever in paladin... ha! it already does this!
                         }
 
                         shadowTrail(this, false, 6);
@@ -1316,9 +1308,7 @@ namespace ShamblesNamespace {
          for (int i = 0; i < bombsToLob; ++i) {
             ShamblesWaitframe(this, 16);
 
-            eweapon bomb = FireEWeaponDegAngle(EW_BOMB, this->X, this->Y, AngleLink(this), 200, bombDamage, -1, 0, CheckEWeaponScript("ArcingWeapon"),
-               {-1, 0, (this->HP < (maxHP * difficultyMultiplier)) ? AE_LARGEPOISONPOOL : AE_SMALLPOISONPOOL, this, poisonDamage, 0, true}
-            );
+            eweapon bomb = FireEWeaponDegAngle(EW_BOMB, this->X, this->Y, AngleLink(this), 200, bombDamage, -1, 0, CheckEWeaponScript("ArcingWeapon"), {-1, 0, (this->HP < (maxHP * difficultyMultiplier)) ? AE_LARGEPOISONPOOL : AE_SMALLPOISONPOOL, this, poisonDamage, 0, true});
             bomb->Unblockable = UNBLOCK_ALL;
             FourWayFlip(bomb);
 
@@ -1496,7 +1486,6 @@ namespace HazarondNamespace {
 
                for (int i = 0; i < MAX_DEFENSE; ++i)
                   this->Defense[i] = NPCDT_IGNORE;
-
 
                for (int i = 0; i < 4; ++i)
                   if (heads[i])
@@ -1687,7 +1676,7 @@ namespace HazarondNamespace {
       }
    }
 
-   enum Attacks { //TODO this enum is unused, use it! Also ground pound? Never implemented that... yet
+   enum Attacks { // TODO this enum is unused, use it! Also ground pound? Never implemented that... yet
       GROUND_POUND,
       OIL_CANNON,
       OIL_SPRAY,
@@ -1878,7 +1867,7 @@ namespace HazarondNamespace {
       this->Jump = 4;
       this->Z = 12.5;
 
-      until (this->Z == 0) {
+      until(this->Z == 0) {
          NoAction();
          Waitframe();
       }
@@ -1980,9 +1969,7 @@ namespace HazarondNamespace {
          else
             this->ScriptTile = this->OriginalTile;
 
-         eweapon oilBlob = FireEWeaponAtHero(EW_SCRIPT1, CenterX(this) - 8, CenterY(this) - 8, true, 255, damage, 117, 0, CheckEWeaponScript("ArcingWeapon"),
-            {-1, 0, AE_OIL_BLOB, this, damage, 0, true}
-         );
+         eweapon oilBlob = FireEWeaponAtHero(EW_SCRIPT1, CenterX(this) - 8, CenterY(this) - 8, true, 255, damage, 117, 0, CheckEWeaponScript("ArcingWeapon"), {-1, 0, AE_OIL_BLOB, this, damage, 0, true});
          oilBlob->Unblockable = UNBLOCK_ALL;
 
          Audio->PlaySound(SFX_SQUISH);
@@ -2161,7 +2148,7 @@ namespace OvergrownRaccoonNamespace {
 
          Hero->NoCollisionTimer = 0;
 
-         loop () {
+         loop() {
             if (this->HP <= 0)
                deathAnimation(this, 136);
 
@@ -2211,15 +2198,13 @@ namespace OvergrownRaccoonNamespace {
                      Waitframe();
                   }
 
-                  eweapon rockProjectile = FireEWeaponAtHero(EW_SCRIPT10, CenterX(this) - 8, CenterY(this) - 8, true, 255, DMG_BOULDER, 119, 0, CheckEWeaponScript("ArcingWeapon"),
-                     {-1, 0, AE_BOULDER_PROJECTILE, this, DMG_ROCK, 0, true}
-                  );
+                  eweapon rockProjectile = FireEWeaponAtHero(EW_SCRIPT10, CenterX(this) - 8, CenterY(this) - 8, true, 255, DMG_BOULDER, 119, 0, CheckEWeaponScript("ArcingWeapon"), {-1, 0, AE_BOULDER_PROJECTILE, this, DMG_ROCK, 0, true});
                   rockProjectile->Unblockable = UNBLOCK_ALL;
                   rockProjectile->HitHeight = 32;
                   rockProjectile->HitWidth = 32;
                   rockProjectile->TileHeight = 2;
                   rockProjectile->TileWidth = 2;
-                  rockProjectile->Extend = EXT_NORMAL; //TODO may not need to do this
+                  rockProjectile->Extend = EXT_NORMAL; // TODO may not need to do this
 
                   Audio->PlaySound(SFX_LAUNCH_BOMBS);
                   state = STATE_NORMAL;
@@ -2242,9 +2227,7 @@ namespace OvergrownRaccoonNamespace {
                      this->ScriptTile = this->OriginalTile + (this->Tile % 8) + 52;
 
                      unless(i % 20) {
-                        eweapon rockProjectile = FireEWeaponAtHero(EW_SCRIPT10, CenterX(this) - 8, CenterY(this) - 8, true, 255, DMG_ROCK, SPR_SMALL_ROCK, 0, CheckEWeaponScript("ArcingWeapon"),
-                           {-1, 0, AE_ROCK_PROJECTILE, this, DMG_PEBBLE, 0, true}
-                        );
+                        eweapon rockProjectile = FireEWeaponAtHero(EW_SCRIPT10, CenterX(this) - 8, CenterY(this) - 8, true, 255, DMG_ROCK, SPR_SMALL_ROCK, 0, CheckEWeaponScript("ArcingWeapon"), {-1, 0, AE_ROCK_PROJECTILE, this, DMG_PEBBLE, 0, true});
                         rockProjectile->Unblockable = UNBLOCK_ALL;
 
                         Audio->PlaySound(SFX_LAUNCH_BOMBS);
@@ -2279,9 +2262,7 @@ namespace OvergrownRaccoonNamespace {
                         Waitframe();
                      }
 
-                     eweapon raccoonProjectile = FireEWeaponAtHero(EW_SCRIPT10, CenterX(this) - 8, CenterY(this) - 8, true, 255, 2, 121, 0, CheckEWeaponScript("ArcingWeapon"),
-                        {-1, 0, AE_RACCOON_PROJECTILE, this, true}
-                     );
+                     eweapon raccoonProjectile = FireEWeaponAtHero(EW_SCRIPT10, CenterX(this) - 8, CenterY(this) - 8, true, 255, 2, 121, 0, CheckEWeaponScript("ArcingWeapon"), {-1, 0, AE_RACCOON_PROJECTILE, this, true});
                      raccoonProjectile->Unblockable = UNBLOCK_ALL;
 
                      Audio->PlaySound(SFX_LAUNCH_BOMBS);
@@ -2408,11 +2389,11 @@ namespace ServusMalusNamespace {
 
          Audio->PlayEnhancedMusic(NULL);
 
-         //If already went through the cutscene, bypass it
+         // If already went through the cutscene, bypass it
          if (getScreenD(SCREEND_DID_CUTSCENE))
-            Audio->PlayEnhancedMusic("Bloodborne PSX - Cleric Beast.ogg"); //TODO dont refer to music files directly
+            Audio->PlayEnhancedMusic("Bloodborne PSX - Cleric Beast.ogg"); // TODO dont refer to music files directly
 
-         //If didnt do cutscene, just dew it!
+         // If didnt do cutscene, just dew it!
          until(getScreenD(SCREEND_DID_CUTSCENE)) {
             this->NoCollisionTimer = -1;
             int litTorchCount = 0;
@@ -2440,7 +2421,7 @@ namespace ServusMalusNamespace {
 
          this->NoCollisionTimer = -1;
 
-         loop () {
+         loop() {
             this->Z = 20;
             this->NoCollisionTimer = -1;
             this->OriginalTile = invisibleTile;
@@ -2490,9 +2471,7 @@ namespace ServusMalusNamespace {
 
                   if (Distance(this->X + 12, this->Y + 12, ComboX(chosenTorch) + 8, ComboY(chosenTorch) + 8) < 16) {
                      if (CheckEWeaponScript("StopperKiller")) {
-                        eweapon ewind = FireEWeaponDegAngle(EW_SCRIPT2, ComboX(chosenTorch), ComboY(chosenTorch), 5, DMG_WIND, 0, 128, 0, CheckEWeaponScript("StopperKiller"),
-                           {0, 60}
-                        );
+                        eweapon ewind = FireEWeaponDegAngle(EW_SCRIPT2, ComboX(chosenTorch), ComboY(chosenTorch), 5, DMG_WIND, 0, 128, 0, CheckEWeaponScript("StopperKiller"), {0, 60});
                         ewind->Unblockable = UNBLOCK_ALL;
                      }
 
@@ -2662,7 +2641,7 @@ namespace ServusMalusNamespace {
       }
    }
 
-   //TODO do this cutscene with servus's actual NPC instead of combos
+   // TODO do this cutscene with servus's actual NPC instead of combos
    void commenceIntroCutscene(npc this, mapdata template, int unlitTorch, combodata cmbLitTorch, int bigSummerBlowout, int upperLeftTorchLoc, int upperRightTorchLoc, int lowerLeftTorchLoc, int lowerRightTorchLoc, int originalTile, int attackingTile) {
       int soldierLeftFast = 6715;
       int soldierUpStunned = 6714;
@@ -2677,7 +2656,7 @@ namespace ServusMalusNamespace {
       CONFIG TILE_SERVUS_FACE_LEFT = 49156;
       CONFIG TILE_SERVUS_ATTACK_DOWN = 49272;
       CONFIG TILE_SERVUS_SPECRAL = 49220;
-      int servusFullStartingCombo = 6916; //TODO if NPCs are able to animate during a string, get rid of all of these combo draws
+      int servusFullStartingCombo = 6916; // TODO if NPCs are able to animate during a string, get rid of all of these combo draws
       int servusTransStartingCombo = 6920;
       int servusAttackingStartingCombo = 6924;
       int servusMovingUpStartingCombo = 6932;
@@ -2694,13 +2673,17 @@ namespace ServusMalusNamespace {
       Hero->Dir = DIR_RIGHT;
       Waitframe();
 
-      //Link walks back to the entrance for the soldier to enter
-      until (Abs(Hero->X - 32) < 2 && Abs(Hero->Y - 80) < 2) {
-         if (Hero->Y >= 81) Hero->InputUp = true;
-         else if (Hero->Y <= 79) Hero->InputDown = true;
+      // Link walks back to the entrance for the soldier to enter
+      until(Abs(Hero->X - 32) < 2 && Abs(Hero->Y - 80) < 2) {
+         if (Hero->Y >= 81)
+            Hero->InputUp = true;
+         else if (Hero->Y <= 79)
+            Hero->InputDown = true;
 
-         if (Hero->X >= 33) Hero->InputLeft = true;
-         else if (Hero->X <= 31) Hero->InputRight = true;
+         if (Hero->X >= 33)
+            Hero->InputLeft = true;
+         else if (Hero->X <= 31)
+            Hero->InputRight = true;
 
          Waitframe();
       }
@@ -2919,7 +2902,7 @@ namespace ServusMalusNamespace {
          Waitframe();
       }
 
-      //Soldier drops key when yeeted
+      // Soldier drops key when yeeted
       Audio->PlaySound(144);
       this->OriginalTile = TILE_SERVUS_FACE_DOWN - 8;
       itemsprite it = CreateItemAt(ITEM_GUARD_TOWER_KEY, 120, 96);
@@ -3203,9 +3186,7 @@ namespace ServusMalusNamespace {
 
          Audio->PlaySound(SFX_AXE2);
 
-         scythe = FireEWeaponDegAngle(EW_SCRIPT3, this->X, this->Y, 0, 0, damage, 125, 0, CheckEWeaponScript("BoomerangThrow"),
-            {this, Hero->X - 8, Hero->Y - 8, 7, 1, 0}
-         );
+         scythe = FireEWeaponDegAngle(EW_SCRIPT3, this->X, this->Y, 0, 0, damage, 125, 0, CheckEWeaponScript("BoomerangThrow"), {this, Hero->X - 8, Hero->Y - 8, 7, 1, 0});
          scythe->Unblockable = UNBLOCK_ALL;
 
          scythe->Extend = 3;
@@ -3218,9 +3199,7 @@ namespace ServusMalusNamespace {
          scythe->Unblockable = UNBLOCK_ALL;
 
          if (gettingDesperate) {
-            scythe2 = FireEWeaponDegAngle(EW_SCRIPT3, this->X, this->Y, 0, 0, damage, 125, 0, CheckEWeaponScript("BoomerangThrow"),
-               {this, Hero->X - 8, Hero->Y - 8, 7, 1, 1}
-            );
+            scythe2 = FireEWeaponDegAngle(EW_SCRIPT3, this->X, this->Y, 0, 0, damage, 125, 0, CheckEWeaponScript("BoomerangThrow"), {this, Hero->X - 8, Hero->Y - 8, 7, 1, 1});
             scythe2->Unblockable = UNBLOCK_ALL;
             scythe2->Extend = 3;
             scythe2->TileWidth = 2;
@@ -3338,13 +3317,7 @@ namespace ServusMalusNamespace {
          int catchCounter = 0;
 
          while (this->isValid()) {
-            unless(
-                  Screen->isSolid(this->X, this->Y)
-               || Screen->isSolid(this->X + 15, this->Y)
-               || Screen->isSolid(this->X, this->Y + 15)
-               || Screen->isSolid(this->X + 15, this->Y + 15)
-               || this->X < 0 || this->X > 240 || this->Y < 0 || this->Y > 160
-            ) {
+            unless(Screen->isSolid(this->X, this->Y) || Screen->isSolid(this->X + 15, this->Y) || Screen->isSolid(this->X, this->Y + 15) || Screen->isSolid(this->X + 15, this->Y + 15) || this->X < 0 || this->X > 240 || this->Y < 0 || this->Y > 160) {
                if (catchCounter < 20) {
                   Hero->X = this->X;
                   Hero->Y = this->Y;
@@ -3366,7 +3339,6 @@ namespace ServusMalusNamespace {
          // this->EventListen[GENSCR_EVENT_ENEMY_HIT2] = true;
 
          int ewWindBlast = CheckEWeaponScript("EwWindBlast");
-
 
          while (true) {
             switch (WaitEvent()) {
@@ -3469,14 +3441,14 @@ npc script TurnedHylianElite {
 
       CONFIG MAX_HP = this->HP;
 
-      Audio->PlayEnhancedMusic("OoT - Middle Boss.ogg"); //TODO dont refer to music files directly (I already added the legionnaire music to the engine)
+      Audio->PlayEnhancedMusic("OoT - Middle Boss.ogg"); // TODO dont refer to music files directly (I already added the legionnaire music to the engine)
 
       unless(getScreenD(0)) {
          Screen->Message(introMessage);
          setScreenD(0, true);
       }
 
-      loop () {
+      loop() {
          int movementDirection = Choose(90, -90);
          int attackCoolDown = 120;
 
@@ -3656,7 +3628,7 @@ namespace EgentemNamespace {
       using namespace GhostBasedMovement;
       using namespace EnemyNamespace;
 
-      //TODO for some reason the pillar projectile itself is only doing a heart of damage on paladin mode
+      // TODO for some reason the pillar projectile itself is only doing a heart of damage on paladin mode
 
       void run() {
          AnimHandler aptr = new AnimHandler(this);
@@ -3683,8 +3655,7 @@ namespace EgentemNamespace {
          int maxHp = this->HP;
          this->NoCollisionTimer = -1;
 
-         until (getScreenD(SCREEND_EGENTEM_TRAP_TRIGGERED))
-            Waitframe();
+         until(getScreenD(SCREEND_EGENTEM_TRAP_TRIGGERED)) Waitframe();
 
          if (getScreenD(SCREEND_EGENTEM_INITIATE_INTRO) && getScreenD(SCREEND_EGENTEM_TRAP_TRIGGERED)) {
             Audio->PlayEnhancedMusic("Dragon Quest IV - Boss Battle.ogg", 0);
@@ -3720,7 +3691,7 @@ namespace EgentemNamespace {
 
          attackThrowHammers(this, egentem, 10, 15, DMG_HOLD_UP_HAMMER, DMG_THROWN_HAMMER, DMG_STATIONARY_PILLAR, DMG_EXPLOSION_PILLAR);
 
-         loop () {
+         loop() {
             int trackerCount;
             aptr->PlayAnim(egentem->shieldHp <= 0 ? WALKING : WALKING_SH);
 
@@ -4045,9 +4016,7 @@ namespace EgentemNamespace {
          hammerFrame(this, 2, hammerSmashDamage, xy);
 
          if (i == 0) {
-            eweapon weap = FireEWeaponDegAngle(EW_SCRIPT10, xy->X, xy->Y, 0, 0, 0, 128, 0, CheckEWeaponScript("HammerImpactEffect"),
-               {49852}
-            );
+            eweapon weap = FireEWeaponDegAngle(EW_SCRIPT10, xy->X, xy->Y, 0, 0, 0, 128, 0, CheckEWeaponScript("HammerImpactEffect"), {49852});
 
             weap->ScriptTile = TILE_INVIS;
          }
@@ -4188,9 +4157,7 @@ namespace EgentemNamespace {
       int offset = Rand(360);
 
       for (int i = 0; i < 8; ++i) {
-         eweapon wave = FireEWeaponDegAngle(EW_SCRIPT10, xy->X, xy->Y, 0, 0, shockwaveDamage, SPR_FLOOR_CRACK, 0, CheckEWeaponScript("ShockWave"),
-            {SPR_FLOOR_CRACK, SFX_IMPACT_EXPLOSION, 8, SFX_POWDER_KEG_BLAST, SPR_EARTH_PILLAR, 12, offset + i * 45, false}
-         );
+         eweapon wave = FireEWeaponDegAngle(EW_SCRIPT10, xy->X, xy->Y, 0, 0, shockwaveDamage, SPR_FLOOR_CRACK, 0, CheckEWeaponScript("ShockWave"), {SPR_FLOOR_CRACK, SFX_IMPACT_EXPLOSION, 8, SFX_POWDER_KEG_BLAST, SPR_EARTH_PILLAR, 12, offset + i * 45, false});
 
          wave->Unblockable = UNBLOCK_ALL;
       }
@@ -4240,9 +4207,7 @@ namespace EgentemNamespace {
             EgentemWaitframe(this, egentem);
          }
 
-         eweapon hammer = FireEWeaponAtHero(EW_SCRIPT10, this->X + VectorX(16, angle + 180), this->Y + VectorY(16, angle + 180), true, 300, thrownHammerDamage, 134, 0, CheckEWeaponScript("ArcingWeapon"),
-            {-1, 0, AE_EGENTEM_HAMMER, this, pillarDamage, pillarExplosionDamage, true}
-         );
+         eweapon hammer = FireEWeaponAtHero(EW_SCRIPT10, this->X + VectorX(16, angle + 180), this->Y + VectorY(16, angle + 180), true, 300, thrownHammerDamage, 134, 0, CheckEWeaponScript("ArcingWeapon"), {-1, 0, AE_EGENTEM_HAMMER, this, pillarDamage, pillarExplosionDamage, true});
          hammer->Unblockable = UNBLOCK_ALL;
 
          Waitframes(hammerThrowDelay);
@@ -4408,7 +4373,7 @@ namespace EgentemNamespace {
             this->DegAngle = angle;
             this->Step = 450;
 
-            until (wallCollision(this)) {
+            until(wallCollision(this)) {
                this->Rotation = this->DegAngle;
                rotatingHitbox(this);
                Waitframe();
@@ -5813,9 +5778,10 @@ namespace Quickknife { //TODO reference ForceLinkInLv9Boss for forcing link into
       // Waits 3 seconds where Link can wander. Freeze action, climbs out of the pool of lava on the top or bottom of the screen (random),
       //    roars releasing a wind that pushes link (dont drown :D )
       // This battle is a side to side battle (since he is big there isnt much room above and below)
-      // Similar to demon wall from FF, he slowly walks to you, you have to drop bombs and have the smoke hit its face (like classic zelda), each time stunning him.
-      // Do this enough times and he will open his mouth to breath fire, pushing link to a horizontal side of the room while doing damage, afterwards he is stunned
-      //    for a few seconds for link to hit him.
+      // Similar to demon wall from FF, he slowly walks to you, you have to drop bombs and have the smoke hit its face (like classic zelda),
+      //    each time stunning him.
+      // Do this enough times and he will open his mouth to breath fire, pushing link to a horizontal side of the room while doing damage,
+      //    afterwards he is stunned for a few seconds for link to hit him.
       // After the stun, he chooses either the top or bottom lava pool and sinks into it, regaining a small amount of health
       // Should Link hit him with a giant bomb during the stun, he will immediately jump back into a pool
       // Should Link not stop him from squishing him into a wall, he will eat link and chew, doing progressive damage, turn around and spit link across the room
@@ -5823,310 +5789,6 @@ namespace Quickknife { //TODO reference ForceLinkInLv9Boss for forcing link into
       // Repeat
 //    }
 // }
-
-// npc script BossDodongo {
-//    using namespace EnemyNamespace;
-//    using namespace NPCAnim;
-//    using namespace NPCAnim::Utility;
-
-//    // --- Exact Screen Coordinates from 16x11 Grid ---
-//    CONFIG POOL_CENTER_X = 96;         // Centered in cols 3-10 (X=48..176) for a 32px wide boss
-//    CONFIG TOP_POOL_Y = 32;            // Row 2 (top lava pool)
-//    CONFIG BOTTOM_POOL_Y = 112;        // Row 7 (bottom lava pool)
-//    CONFIG LANE_Y = 72;                // Vertically centered in rows 4-6 (Y=64..112)
-//    CONFIG LEFT_START_X = 24;          // Just inside the left wall (Col 1.5)
-//    CONFIG RIGHT_START_X = 200;        // Just inside the right entrance (Col 12.5)
-
-//    // --- Combos for Boss Animations (Set to your combo IDs) ---
-//    CONFIG CMB_EMERGE = 100;
-//    CONFIG CMB_ROAR = 101;
-//    CONFIG CMB_WALK = 102;
-//    CONFIG CMB_STUN = 103;
-//    CONFIG CMB_FIRE_BREATH = 104;
-//    CONFIG CMB_CHEW = 105;
-//    CONFIG CMB_SINK = 106;
-
-//    // --- Gameplay Tuning ---
-//    CONFIG WALK_STEP = 0.4;            // Pixels per frame advancing toward Link
-//    CONFIG BOMB_STUNS_BEFORE_FIRE = 3; // Normal bomb hits to trigger fire breath
-//    CONFIG HEAL_AMOUNT = 16;           // HP regained when sinking into lava
-//    CONFIG ROAR_PUSH_SPEED = 1.35;     // Vertical wind push speed (px/frame)
-//    CONFIG FIRE_PUSH_SPEED = 1.85;     // Horizontal fire wind push speed (px/frame)
-//    CONFIG SFX_ROAR = 60;
-//    CONFIG SFX_FIRE = 61;
-//    CONFIG SFX_CHOMP = 62;
-
-//    enum BossAnims {
-//       ANIM_EMERGE,
-//       ANIM_ROAR,
-//       ANIM_WALK,
-//       ANIM_STUN,
-//       ANIM_FIRE_BREATH,
-//       ANIM_CHEW,
-//       ANIM_SINK
-//    };
-
-//    void run() {
-//       int maxHp = this->HP;
-
-//       // Initialize NPCAnim handler and 2x2 hitbox
-//       AnimHandler ah = new AnimHandler(this);
-//       ah->SetHitbox(2, 2);
-
-//       // Register combo animations (assuming base combos face LEFT; ADF_FLIPRIGHT auto-flips when Dir == DIR_RIGHT)
-//       long sideFlags = ADF_COMBOSYNC | ADF_2WAYLR | ADF_FLIPRIGHT;
-//       long poolFlags = ADF_COMBOSYNC | ADF_NOLOOP;
-
-//       ah->AddAnimCombo(ANIM_EMERGE, CMB_EMERGE, poolFlags);
-//       ah->AddAnimCombo(ANIM_ROAR, CMB_ROAR, ADF_COMBOSYNC);
-//       ah->AddAnimCombo(ANIM_WALK, CMB_WALK, sideFlags);
-//       ah->AddAnimCombo(ANIM_STUN, CMB_STUN, sideFlags);
-//       ah->AddAnimCombo(ANIM_FIRE_BREATH, CMB_FIRE_BREATH, sideFlags);
-//       ah->AddAnimCombo(ANIM_CHEW, CMB_CHEW, sideFlags);
-//       ah->AddAnimCombo(ANIM_SINK, CMB_SINK, poolFlags);
-
-//       // Hide boss during the initial 3-second wander window
-//       this->Immortal = true;
-//       ah->PlayAnim(-1);
-
-//       // 1. Wait 3 seconds (180 frames) while Link can wander
-//       NPCAnim::Waitframe(this, 180);
-
-//       bool fromTop = (Rand(2) == 0);
-
-//       while (this->HP > 0) {
-//          // 2. Freeze action, emerge from top or bottom lava pool, and roar
-//          emergeAndRoar(this, ah, fromTop);
-
-//          // Spawn on the side opposite Link for the horizontal Demon Wall push
-//          bool onLeft = (Hero->X > 120);
-//          this->X = onLeft ? LEFT_START_X : RIGHT_START_X;
-//          this->Y = LANE_Y;
-//          this->Dir = onLeft ? DIR_RIGHT : DIR_LEFT;
-
-//          this->Immortal = false;
-//          this->NoCollisionTimer = 0;
-
-//          // 3. Slowly advance toward Link until bombed enough times or Link is squished
-//          int bombHits = 0;
-//          bool ateLink = false;
-//          float xPos = this->X;
-//          ah->PlayAnim(ANIM_WALK);
-
-//          while (bombHits < BOMB_STUNS_BEFORE_FIRE && this->HP > 0) {
-//             xPos += (onLeft ? WALK_STEP : -WALK_STEP);
-//             this->X = Round(xPos);
-
-//             // Check if Link is pinned between the boss's front and a solid wall
-//             if (isLinkSquished(this, onLeft)) {
-//                eatAndSpitLink(this, ah, onLeft);
-//                ateLink = true;
-//                break;
-//             }
-
-//             // Check if bomb smoke hits the boss's face
-//             if (checkFaceBombHit(this, onLeft, LW_BOMBBLAST)) {
-//                ++bombHits;
-//                Audio->PlaySound(SFX_GASP);
-//                ah->PlayAnim(ANIM_STUN);
-//                NPCAnim::Waitframe(this, 60);
-//                ah->PlayAnim(ANIM_WALK);
-//             }
-
-//             NPCAnim::Waitframe(this);
-//          }
-
-//          if (this->HP <= 0)
-//             break;
-
-//          // 4. Fire breath phase + vulnerable stun (skipped if he just ate & spat Link)
-//          if (!ateLink) {
-//             breatheFire(this, ah, onLeft);
-
-//             // Vulnerable stun window: Super Bomb forces immediate retreat to pool
-//             ah->PlayAnim(ANIM_STUN);
-
-//             for (int t = 0; t < 180 && this->HP > 0; ++t) {
-//                if (checkFaceBombHit(this, onLeft, LW_SBOMBBLAST) || hitByLWeapon(this, LW_SBOMBBLAST))
-//                   break;
-
-//                NPCAnim::Waitframe(this);
-//             }
-//          }
-
-//          if (this->HP <= 0)
-//             break;
-
-//          // 5. Choose top or bottom lava pool, sink in, and regain a small amount of HP
-//          fromTop = (Rand(2) == 0);
-//          sinkAndHeal(this, ah, fromTop, maxHp);
-//       }
-
-//       // Stop boss music and trigger NPCAnim's built-in explosion sequence
-//       MUSIC_INHERIT->Play();
-//       ah->PlayDeathAnim(true);
-//    }
-
-//    void emergeAndRoar(npc n, AnimHandler ah, bool topPool) {
-//       n->X = POOL_CENTER_X;
-//       n->Y = topPool ? TOP_POOL_Y : BOTTOM_POOL_Y;
-//       n->Dir = topPool ? DIR_DOWN : DIR_UP;
-
-//       // Climb out (action frozen)
-//       ah->PlayAnim(ANIM_EMERGE);
-//       for (int i = 0; i < 45; ++i) {
-//          disableLink();
-//          NPCAnim::Waitframe(n);
-//       }
-
-//       // Roar & push Link toward the opposite lava pool (Link can resist the wind)
-//       Audio->PlaySound(SFX_ROAR);
-//       ah->PlayAnim(ANIM_ROAR);
-//       int pushDir = topPool ? DIR_DOWN : DIR_UP;
-//       float pushRem = 0;
-
-//       for (int i = 0; i < 80; ++i) {
-//          pushRem = pushHeroSmooth(pushDir, ROAR_PUSH_SPEED, pushRem);
-//          drawWindLines(pushDir);
-//          NPCAnim::Waitframe(n);
-//       }
-//    }
-
-//    void breatheFire(npc n, AnimHandler ah, bool facingRight) {
-//       Audio->PlaySound(SFX_FIRE);
-//       ah->PlayAnim(ANIM_FIRE_BREATH);
-//       int pushDir = facingRight ? DIR_RIGHT : DIR_LEFT;
-//       float pushRem = 0;
-
-//       for (int i = 0; i < 120 && n->HP > 0; ++i) {
-//          pushRem = pushHeroSmooth(pushDir, FIRE_PUSH_SPEED, pushRem);
-
-//          // Spawn fire stream across the 3-tile-high lane (Y = 64 to 96)
-//          if (i % 5 == 0) {
-//             eweapon fire = Screen->CreateEWeapon(EW_FIRE);
-//             fire->X = facingRight ? n->X + 32 : n->X - 16;
-//             fire->Y = 64 + Rand(33);
-//             fire->Dir = pushDir;
-//             fire->Step = 320;
-//             fire->Damage = n->Damage;
-//          }
-
-//          NPCAnim::Waitframe(n);
-//       }
-//    }
-
-//    bool isLinkSquished(npc n, bool bossMovingRight) {
-//       if (Abs(Hero->Y - (n->Y + 8)) > 24)
-//          return false;
-
-//       if (bossMovingRight) {
-//          bool touchingFront = (Hero->X <= n->X + 33 && Hero->X >= n->X + 16);
-//          return touchingFront && !canMoveGeneric(Hero->X, Hero->Y, 16, 16, DIR_RIGHT);
-//       }
-//       else {
-//          bool touchingFront = (Hero->X + 16 >= n->X - 1 && Hero->X <= n->X + 16);
-//          return touchingFront && !canMoveGeneric(Hero->X, Hero->Y, 16, 16, DIR_LEFT);
-//       }
-//    }
-
-//    void eatAndSpitLink(npc n, AnimHandler ah, bool wasMovingRight) {
-//       n->NoCollisionTimer = -1;
-//       ah->PlayAnim(ANIM_CHEW);
-
-//       // Hide Link inside the boss and chew with progressive damage
-//       int prevInvisTimer = Hero->InvisibleTimer;
-
-//       for (int i = 1; i <= 90; ++i) {
-//          disableLink();
-//          Hero->InvisibleTimer = 2;
-//          Hero->X = n->X + 8;
-//          Hero->Y = n->Y + 8;
-
-//          if (i % 30 == 0) {
-//             Audio->PlaySound(SFX_CHOMP);
-//             Hero->HP -= (i / 30) * 2; // Progressive damage: 2, 4, then 6
-//          }
-//          NPCAnim::Waitframe(n);
-//       }
-
-//       // Turn around and spit Link across the room into the opposite wall
-//       int spitDir = wasMovingRight ? DIR_LEFT : DIR_RIGHT;
-//       n->Dir = spitDir;
-//       Hero->InvisibleTimer = prevInvisTimer;
-
-//       while (canMoveGeneric(Hero->X, Hero->Y, 16, 16, spitDir)) {
-//          disableLink();
-//          for (int s = 0; s < 6; ++s) {
-//             if (canMoveGeneric(Hero->X, Hero->Y, 16, 16, spitDir))
-//                Hero->X += (spitDir == DIR_RIGHT ? 1 : -1);
-//          }
-//          NPCAnim::Waitframe(n);
-//       }
-
-//       // Impact damage on wall hit
-//       Audio->PlaySound(getHeroHitSound());
-//       Screen->Quake = 15;
-//       Hero->HP -= 4;
-//       n->NoCollisionTimer = 0;
-//    }
-
-//    void sinkAndHeal(npc n, AnimHandler ah, bool topPool, int maxHp) {
-//       n->Immortal = true;
-//       n->NoCollisionTimer = -1;
-//       n->X = POOL_CENTER_X;
-//       n->Y = topPool ? TOP_POOL_Y : BOTTOM_POOL_Y;
-//       n->Dir = topPool ? DIR_DOWN : DIR_UP;
-//       ah->PlayAnim(ANIM_SINK);
-
-//       NPCAnim::Waitframe(n, 45);
-
-//       n->HP = Min(maxHp, n->HP + HEAL_AMOUNT);
-//       ah->PlayAnim(-1);
-//       NPCAnim::Waitframe(n, 30);
-//    }
-
-//    bool checkFaceBombHit(npc n, bool facingRight, int weaponType) {
-//       int faceX = facingRight ? n->X + 16 : n->X;
-//       for (int i = Screen->NumLWeapons; i >= 1; --i) {
-//          lweapon lw = Screen->LoadLWeapon(i);
-//          if (lw->Type == weaponType && lw->isValid()) {
-//             if (RectCollision(faceX, n->Y, faceX + 16, n->Y + 32, lw->X, lw->Y, lw->X + lw->HitWidth, lw->Y + lw->HitHeight)) {
-//                lw->NoCollisionTimer = -1;
-//                return true;
-//             }
-//          }
-//       }
-//       return false;
-//    }
-
-//    float pushHeroSmooth(int dir, float speed, float remainder) {
-//       remainder += speed;
-//       int pixels = Floor(remainder);
-//       remainder -= pixels;
-
-//       for (int i = 0; i < pixels; ++i) {
-//          if (canMoveGeneric(Hero->X, Hero->Y, 16, 16, dir)) {
-//             if (dir == DIR_UP) --Hero->Y;
-//             else if (dir == DIR_DOWN) ++Hero->Y;
-//             else if (dir == DIR_LEFT) --Hero->X;
-//             else if (dir == DIR_RIGHT) ++Hero->X;
-//          }
-//       }
-//       return remainder;
-//    }
-
-//   // Draws subtle white wind streaks across the bridge during the roar
-//    void drawWindLines(int dir) {
-//       for (int i = 0; i < 4; ++i) {
-//          int wx = Rand(32, 224);
-//          int wy = Rand(48, 128);
-//          int wy2 = (dir == DIR_DOWN) ? wy + 10 : wy - 10;
-
-//          Screen->Line(5, wx, wy, wx, wy2, 0x01, 1, 0, 0, 0, OP_TRANS);
-//       }
-//    }
-// }
-
 
 namespace DodongoKing {
    using namespace EnemyNamespace;
@@ -6162,9 +5824,17 @@ namespace DodongoKing {
 
    CONFIG MESSAGE_INTRO = 812;
 
+   CONFIG INHALED_BOMB = 1;
+   CONFIG INHALED_LINK = 2;
+   CONFIG INHALED_NOT_INTERRUPTED = 0;
+
+   CONFIG HIT_BY_NOTHING = 0;
+   CONFIG HIT_BY_BOMB = 1;
+   CONFIG HIT_BY_SBOMB = 2;
+
    // --- Gameplay Tuning ---
-   // CONFIG WALK_STEP = 0.4;            // Pixels per frame advancing toward Link
-   // CONFIG BOMB_STUNS_BEFORE_FIRE = 3; // Normal bomb hits to trigger fire breath
+   CONFIG BOMB_STUNS_BEFORE_FIRE = 5; // Normal bomb hits to trigger fire breath
+   CONFIG STEP_SPEED = .2;
    // CONFIG HEAL_AMOUNT = 16;           // HP regained when sinking into lava
    // CONFIG ROAR_PUSH_SPEED = 1.35;     // Vertical wind push speed (px/frame)
    // CONFIG FIRE_PUSH_SPEED = 1.85;     // Horizontal fire wind push speed (px/frame)
@@ -6212,19 +5882,80 @@ namespace DodongoKing {
          this->X = 32;
          this->Y = 64;
 
-         if (!getScreenD(SCREEND_DID_INTRO)) {
-            doIntroCutscene(this, ah);
-            setScreenD(SCREEND_DID_INTRO, true);
-         }
+         // if (!getScreenD(SCREEND_DID_INTRO)) {
+         //    doIntroCutscene(this, ah);
+         //    setScreenD(SCREEND_DID_INTRO, true);
+         // }
 
-         bool walkingRight = true;
+         ah->PlayAnim(ANIM_WALK_RIGHT);
+
+         int hitByBombResult = HIT_BY_NOTHING;
+         bool facingRight;
+         bool didntSuccessfullyBomb;
+         int timesBombed = 0;
+         int curAnim = ANIM_WALK_RIGHT;
 
          loop() {
-            ah->PlayAnim(ANIM_WALK_RIGHT);
+            if (curAnim == ANIM_WALK_RIGHT)
+               facingRight = true;
+            else if (curAnim == ANIM_WALK_LEFT)
+               facingRight = false;
 
-            if (this->X >= 128 && Hero->X < this->X) {
-               walkingRight = false;
-               ah->PlayAnim(ANIM_WALK_LEFT);
+            until (timesBombed == BOMB_STUNS_BEFORE_FIRE) {
+               this->Move(facingRight ? DIR_RIGHT : DIR_LEFT, STEP_SPEED);
+
+               if ((facingRight && this->X > 208) || (!facingRight && this->X < 48)) {
+                  didntSuccessfullyBomb = true;
+                  break;
+               }
+
+               hitByBombResult = hitByBomb(this, facingRight);
+
+               if (hitByBombResult != HIT_BY_NOTHING) {
+                  timesBombed += hitByBombResult;
+
+                  Audio->PlaySound(SFX_OOT_KING_DODONGO_SCREAM);
+                  ah->PlayAnim(facingRight ? ANIM_WALK_RIGHT : ANIM_WALK_LEFT, false, 1);
+
+                  DodongoKingWaitframe(this, ah, hitByBombResult == HIT_BY_SBOMB ? 90 : 60);
+
+                  ah->PlayAnim(facingRight ? ANIM_WALK_RIGHT : ANIM_WALK_LEFT);
+               }
+
+               DodongoKingWaitframe(this, ah);
+            }
+
+            ah->PlayAnim(facingRight ? ANIM_ROAR_RIGHT : ANIM_ROAR_LEFT);
+            Audio->PlaySound(SFX_OOT_KING_DODONGO_INHALE);
+
+            int intensity;
+            int elapsedFrames = 0;
+            int inhaleResult = INHALED_NOT_INTERRUPTED;
+
+            until (Audio->GetSoundCompletion(SFX_OOT_KING_DODONGO_INHALE) == -1) {
+               intensity = Min(1.0, elapsedFrames++ / 240.0);
+               inhaleResult = inhaling(this, facingRight, didntSuccessfullyBomb ? intensity * 2 : intensity, elapsedFrames);
+
+               if (inhaleResult != INHALED_NOT_INTERRUPTED)
+                  break;
+
+               DodongoKingWaitframe(this, ah);
+            }
+
+            if (inhaleResult == INHALED_LINK) {
+               DodongoKingWaitframe(this, ah, 45);
+               ah->PlayAnim(facingRight ? ANIM_WALK_RIGHT : ANIM_WALK_LEFT, false, 1);
+               DodongoKingWaitframe(this, ah, 45);
+
+               haukLinkLougie();
+            }
+            else if (inhaleResult == INHALED_BOMB) {
+               DodongoKingWaitframe(this, ah, 45);
+               lerpNPCPose(this, facingRight ? TILE_WALK_RIGHT : TILE_WALK_LEFT, 6, 3, facingRight ? TILE_INDEGESTION_RIGHT : TILE_INDEGESTION_LEFT, 7, 4, 12);
+               DodongoKingWaitframe(this, ah, 45);
+            }
+            else {
+
             }
 
 
@@ -6342,15 +6073,15 @@ namespace DodongoKing {
       ah->ExtendAnim(ANIM_WALK_RIGHT, 6, 3, {4, 4, 4, 4}, {4, 4, 4, 4}, NULL, NULL);
 
       //Roar
-      ah->AddAnim(ANIM_ROAR_UP, TILE_ROAR_UP, 2, 30, ADF_NORELATIVE);
-      ah->ExtendAnim(ANIM_ROAR_UP, 4, 7, {10, 4, 4, 4}, {10, 4, 4, 4}, NULL, NULL);
-      ah->AddAnim(ANIM_ROAR_DOWN, TILE_ROAR_DOWN, 2, 30, ADF_NORELATIVE);
-      ah->ExtendAnim(ANIM_ROAR_DOWN, 4, 7, {4, 10, 4, 4}, {4, 10, 4, 4}, NULL, NULL);
+      ah->AddAnim(ANIM_ROAR_UP, TILE_ROAR_UP, 2, 60, ADF_NORELATIVE | ADF_NOLOOP);
+      ah->ExtendAnim(ANIM_ROAR_UP, 4, 7, {-16, -16, 4, 4}, {-16, -16, 4, 4}, NULL, NULL);
+      ah->AddAnim(ANIM_ROAR_DOWN, TILE_ROAR_DOWN, 2, 60, ADF_NORELATIVE | ADF_NOLOOP);
+      ah->ExtendAnim(ANIM_ROAR_DOWN, 4, 7, {-16, -16, 4, 4}, {-16, -16, 4, 4}, NULL, NULL);
 
-      ah->AddAnim(ANIM_ROAR_LEFT, TILE_ROAR_LEFT, 3, 30, ADF_NORELATIVE);
-      ah->ExtendAnim(ANIM_ROAR_LEFT, 6, 4, {16, 4, 4, 4}, {16, 4, 4, 4}, NULL, NULL);
-      ah->AddAnim(ANIM_ROAR_RIGHT, TILE_ROAR_RIGHT, 3, 30, ADF_NORELATIVE);
-      ah->ExtendAnim(ANIM_ROAR_RIGHT, 6, 4, {16, 4, 4, 4}, {16, 4, 4, 4}, NULL, NULL);
+      ah->AddAnim(ANIM_ROAR_LEFT, TILE_ROAR_LEFT, 3, 60, ADF_NORELATIVE | ADF_NOLOOP);
+      ah->ExtendAnim(ANIM_ROAR_LEFT, 6, 4, {0, 0, 16, 0}, NULL, {0, -16}, NULL);
+      ah->AddAnim(ANIM_ROAR_RIGHT, TILE_ROAR_RIGHT, 3, 60, ADF_NORELATIVE | ADF_NOLOOP);
+      ah->ExtendAnim(ANIM_ROAR_RIGHT, 6, 4, {0, 0, 16, 0}, NULL, {0, -16}, NULL);
 
       //Turning Around
       ah->AddAnim(ANIM_TURN_LEFT, TILE_TURN_LEFT, 3, 30, ADF_NORELATIVE);
@@ -6359,15 +6090,15 @@ namespace DodongoKing {
       ah->ExtendAnim(ANIM_TURN_RIGHT, 5, 4, {4, 4, 4, 4}, {4, 4, 4, 4}, NULL, NULL);
 
       //INDIGESTION!
-      ah->AddAnim(ANIM_INDEGESTION_UP, TILE_INDEGESTION_UP, 1, 0, ADF_NORELATIVE);
-      ah->ExtendAnim(ANIM_INDEGESTION_UP, 4, 6, {4, 4, 4, 4}, {4, 4, 4, 4}, NULL, NULL);
-      ah->AddAnim(ANIM_INDEGESTION_DOWN, TILE_INDEGESTION_DOWN, 1, 0, ADF_NORELATIVE);
-      ah->ExtendAnim(ANIM_INDEGESTION_DOWN, 4, 6, {4, 4, 4, 4}, {4, 4, 4, 4}, NULL, NULL);
+      ah->AddAnim(ANIM_INDEGESTION_UP, TILE_INDEGESTION_UP, 1, 0, ADF_NORELATIVE | ADF_NOLOOP);
+      ah->ExtendAnim(ANIM_INDEGESTION_UP, 4, 6, {4, -12, 4, 4}, {4, -12, 4, 4}, NULL, {-16});
+      ah->AddAnim(ANIM_INDEGESTION_DOWN, TILE_INDEGESTION_DOWN, 1, 0, ADF_NORELATIVE | ADF_NOLOOP);
+      ah->ExtendAnim(ANIM_INDEGESTION_DOWN, 4, 6, {4, -12, 4, 4}, {4, -12, 4, 4}, NULL, {-16});
 
-      ah->AddAnim(ANIM_INDEGESTION_LEFT, TILE_INDEGESTION_LEFT, 1, 0, ADF_NORELATIVE);
-      ah->ExtendAnim(ANIM_INDEGESTION_LEFT, 7, 4, {4, 4, 4, 4}, {4, 4, 4, 4}, NULL, NULL);
-      ah->AddAnim(ANIM_INDEGESTION_RIGHT, TILE_INDEGESTION_DOWN, 1, 0, ADF_NORELATIVE);
-      ah->ExtendAnim(ANIM_INDEGESTION_DOWN, 7, 4, {4, 4, 4, 4}, {4, 4, 4, 4}, NULL, NULL);
+      ah->AddAnim(ANIM_INDEGESTION_LEFT, TILE_INDEGESTION_LEFT, 1, 0, ADF_NORELATIVE | ADF_NOLOOP);
+      ah->ExtendAnim(ANIM_INDEGESTION_LEFT, 7, 4, {0, 0, 16, 0}, NULL, {0, -16}, NULL);
+      ah->AddAnim(ANIM_INDEGESTION_RIGHT, TILE_INDEGESTION_RIGHT, 1, 0, ADF_NORELATIVE | ADF_NOLOOP);
+      ah->ExtendAnim(ANIM_INDEGESTION_RIGHT, 7, 4, {0, 0, 16, 0}, NULL, {0, -16}, NULL);
    }
 
    void doIntroCutscene(npc this, AnimHandler ah) {
@@ -6430,7 +6161,6 @@ namespace DodongoKing {
          DodongoKingWaitframe(this, ah);
       }
 
-      this->Y -= 16;
       ah->PlayAnim(ANIM_ROAR_RIGHT_INTRO);
       Audio->PlaySound(SFX_OOT_KING_DODONGO_SCREAM);
 
@@ -6441,6 +6171,132 @@ namespace DodongoKing {
 
       Screen->Message(MESSAGE_INTRO);
       DodongoKingWaitframe(this, ah, 15);
+   }
+
+   int hitByBomb(npc n, bool facingRight) {
+      int drawX = n->X + n->DrawXOffset;
+      int faceX = facingRight ? drawX + (n->TileWidth * 16) - 24 : drawX;
+      int topY = n->Y + n->DrawYOffset;
+      int bottomY = topY + (n->TileHeight * 16);
+
+      for (int i = Screen->NumLWeapons - 1; i >= 0; --i) {
+         lweapon lw = Screen->LWeapons[i];
+         if (!lw->isValid() || lw->NoCollisionTimer != 0) {
+            continue;
+         }
+
+         if (lw->ID == LW_BOMBBLAST || lw->ID == LW_SBOMBBLAST) {
+            int lwX1 = lw->X + lw->HitXOffset;
+            int lwY1 = lw->Y + lw->HitYOffset;
+
+            if (RectCollision(faceX, topY, faceX + 24, bottomY, lwX1, lwY1, lwX1 + lw->HitWidth, lwY1 + lw->HitHeight)) {
+               lw->NoCollisionTimer = -1;
+               return (lw->ID == LW_SBOMBBLAST) ? HIT_BY_SBOMB : HIT_BY_BOMB;
+            }
+         }
+      }
+
+      return HIT_BY_NOTHING;
+   }
+
+   int inhaling(npc n, bool facingRight, int intensity, int elapsedFrames) {
+      CONFIG MAX_STRENGTH = 2.2;
+      CONFIG SWALLOW_RADIUS = 8;
+      CONFIG CONE_HALF_ANGLE = 45;
+      CONFIG SWALLOW_DISTANCE = 8;
+
+      int maxRange = 16 + (intensity * 1000);
+      int facingAngle = facingRight ? 0 : 180;
+      int strength = MAX_STRENGTH * intensity;
+
+      int mouthX = facingRight ? n->X + (n->TileWidth * 16) - 24 : n->X;
+      int mouthY = n->Y + (n->TileHeight * 16) - 32;
+      int heroCenterX = Hero->X + 8;
+      int heroCenterY = Hero->Y + 8;
+      int distToHero = Distance(mouthX, mouthY, heroCenterX, heroCenterY);
+
+      if (distToHero <= SWALLOW_DISTANCE)
+         return INHALED_LINK;
+      else if (distToHero <= maxRange && distToHero > 0) {
+         int angleFromMouth = Angle(mouthX, mouthY, heroCenterX, heroCenterY);
+
+         if (Abs(angleDifference(facingAngle, angleFromMouth)) <= CONE_HALF_ANGLE)
+            Hero->MoveXY(-VectorX(strength, angleFromMouth), -VectorY(strength, angleFromMouth));
+      }
+
+      drawSuckAnimation(elapsedFrames, facingAngle, intensity, mouthX, mouthY, SWALLOW_RADIUS, CONE_HALF_ANGLE);
+      bool didSuckBomb = suckedBomb(facingAngle, strength, mouthX, mouthY, maxRange, SWALLOW_RADIUS, CONE_HALF_ANGLE);
+
+      return didSuckBomb ? INHALED_BOMB : INHALED_NOT_INTERRUPTED;
+   }
+
+   void drawSuckAnimation(int elapsedFrames, int facingAngle, int intensity, int mouthX, int mouthY, int SWALLOW_RADIUS, int CONE_HALF_ANGLE) {
+      CONFIG VISUAL_RANGE = 180;
+
+      int lineCount = 3 + Floor(intensity * 9);
+      int speed = 3 + Floor(intensity * 4);
+      int activeSpan = VISUAL_RANGE - SWALLOW_RADIUS;
+
+      for (int i = 0; i < lineCount; ++i) {
+         int depthSeed = ((i * 0.618) % 1.0);
+         int phaseOffset = Floor(depthSeed * activeSpan);
+         int totalTravel = (elapsedFrames * speed) + phaseOffset;
+         int travelDist = totalTravel % activeSpan;
+
+         int cycle = Floor(totalTravel / activeSpan);
+
+         int angleSeed = (((i * 0.7549) + (cycle * 0.4142)) % 1.0);
+         int streakAngle = facingAngle - CONE_HALF_ANGLE + (angleSeed * CONE_HALF_ANGLE * 2);
+
+         int tailDist = VISUAL_RANGE - travelDist;
+         int streakLen = 8 + Floor(intensity * 8);
+         int tipDist = Max(SWALLOW_RADIUS, tailDist - streakLen);
+
+         if (tailDist > SWALLOW_RADIUS + 2) {
+            int x1 = Round(mouthX + VectorX(tailDist, streakAngle));
+            int y1 = Round(mouthY + VectorY(tailDist, streakAngle));
+            int x2 = Round(mouthX + VectorX(tipDist, streakAngle));
+            int y2 = Round(mouthY + VectorY(tipDist, streakAngle));
+
+            int lineColor = (i % 2 == 0) ? C_WHITE : C_GRAY;
+            Screen->Line(4, x1, y1, x2, y2, lineColor, 1, 0, 0, 0, OP_OPAQUE);
+         }
+      }
+   }
+
+   bool suckedBomb(int facingAngle, int strength, int mouthX, int mouthY, int maxRange, int SWALLOW_RADIUS, int CONE_HALF_ANGLE) {
+      for (int i = Screen->NumLWeapons; i >= 1; --i) {
+         lweapon lw = Screen->LoadLWeapon(i);
+
+         if (!lw->isValid())
+            continue;
+
+         if (lw->ID == LW_BOMB || lw->ID == LW_SBOMB) {
+            int bombCenterX = lw->X + 8;
+            int bombCenterY = lw->Y + 8;
+            int distToBomb = Distance(mouthX, mouthY, bombCenterX, bombCenterY);
+
+            if (distToBomb <= SWALLOW_RADIUS) {
+               lw->DeadState = WDS_DEAD;
+               return true;
+            }
+            else if (distToBomb <= maxRange && distToBomb > 0) {
+               int angleFromMouth = Angle(mouthX, mouthY, bombCenterX, bombCenterY);
+
+               if (Abs(angleDifference(facingAngle, angleFromMouth)) <= CONE_HALF_ANGLE) {
+                  int pullAngle = Angle(bombCenterX, bombCenterY, mouthX, mouthY);
+                  lw->X += VectorX(strength * 1.5, pullAngle);
+                  lw->Y += VectorY(strength * 1.5, pullAngle);
+               }
+            }
+         }
+      }
+
+      return false;
+   }
+
+   void haukLinkLougie() {
+
    }
 
    // void breatheFire(npc n, AnimHandler ah, bool facingRight) {
@@ -6540,19 +6396,6 @@ namespace DodongoKing {
    //    DodongoKingWaitframe(n, ah, 30);
    // }
 
-   // bool checkFaceBombHit(npc n, bool facingRight, int weaponType) {
-   //    int faceX = facingRight ? n->X + (n->TileWidth * 16) - 24 : n->X;
-   //    for (int i = Screen->NumLWeapons; i >= 1; --i) {
-   //       lweapon lw = Screen->LoadLWeapon(i);
-   //       if (lw->Type == weaponType && lw->isValid()) {
-   //          if (RectCollision(faceX, n->Y, faceX + 24, n->Y + (n->TileHeight * 16), lw->X, lw->Y, lw->X + lw->HitWidth, lw->Y + lw->HitHeight)) {
-   //             lw->NoCollisionTimer = -1;
-   //             return true;
-   //          }
-   //       }
-   //    }
-   //    return false;
-   // }
 
    // float pushHeroSmooth(int dir, float speed, float remainder) {
    //    remainder += speed;
@@ -6898,7 +6741,7 @@ npc script Aemulor {
 @Author("Deathrider365")
 npc script Demonwall { //TODO this script already exists to some degree (probably as ghost)
    // clang-format on
-   void run() { //miniboss
+   void run() { // miniboss
       // for (int i = 0; i < roomsize since the wall can squish link for
       // instakill; ++i)
       // {

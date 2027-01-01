@@ -934,3 +934,12 @@ bool canMoveGeneric8Way(int x, int y, int width, int height, int dir) {
 
    return false;
 }
+
+int angleDifference(int angle1, int angle2) {
+   int diff = (angle2 - angle1 + 180) % 360 - 180;
+
+   if (diff < -180)
+      diff += 360;
+
+   return diff;
+}
